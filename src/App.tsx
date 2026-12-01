@@ -140,9 +140,9 @@ function loadInitialDataset(): AppDataset {
 
 export default function App() {
   const [tab, setTab] = useState<TabKey>('dashboard');
-  const [dataset, setDataset] = useState<AppDataset>(loadInitialDataset);
+  const [dataset, setDataset] = useState<AppDataset>(() => loadInitialDataset());
   const [activeClientId, setActiveClientId] = useState<string>(
-    () => loadInitialDataset().clients[0]?.id || 'cli-1'
+    () => dataset.clients[0]?.id || INITIAL_DATASET.clients[0].id
   );
   const [isOnline, setIsOnline] = useState<boolean>(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true
@@ -153,7 +153,7 @@ export default function App() {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(dataset));
     } catch {
-      // Ignore storage quota issues
+      // Ignore storage quota or private browsing errors
     }
   }, [dataset]);
 
@@ -170,7 +170,9 @@ export default function App() {
 
   const activeClient = useMemo(
     () =>
-      dataset.clients.find((c) => c.id === activeClientId) || dataset.clients[0],
+      dataset.clients.find((c) => c.id === activeClientId) ||
+      dataset.clients[0] ||
+      INITIAL_DATASET.clients[0],
     [dataset.clients, activeClientId]
   );
 
