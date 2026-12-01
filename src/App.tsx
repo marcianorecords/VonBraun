@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
+  BookOpen,
   Bot,
   Building2,
   ClipboardCheck,
-  CreditCard,
   FileText,
   GraduationCap,
   LayoutDashboard,
@@ -24,7 +24,7 @@ import {
   AssistantView,
   GovernanceView,
   InspectionView,
-  PlansView,
+  TutorialView,
 } from './components/InspectionAndGovernanceViews';
 import { ClientsView, DashboardView } from './components/OverviewAndClients';
 import {
@@ -38,7 +38,6 @@ import type {
   ChecklistStatus,
   Equipment,
   OfflineQueueItem,
-  PlanCode,
   TabKey,
 } from './types/domain';
 
@@ -76,10 +75,10 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: 'Governança & Conta',
+    label: 'Governança & Ajuda',
     items: [
       { key: 'governanca', label: 'Governança', icon: Network },
-      { key: 'planos', label: 'Planos & Cobrança', icon: CreditCard },
+      { key: 'tutorial', label: 'Tutorial de Uso', icon: BookOpen },
     ],
   },
 ];
@@ -96,7 +95,7 @@ const TAB_LABELS: Record<TabKey, string> = {
   fiscalizacao: 'Modo Fiscalização',
   assistente: 'Assistente IA',
   governanca: 'Governança',
-  planos: 'Planos & Cobrança',
+  tutorial: 'Tutorial de Uso',
 };
 
 function loadInitialDataset(): AppDataset {
@@ -683,22 +682,7 @@ export default function App() {
             />
           )}
 
-          {tab === 'planos' && (
-            <PlansView
-              activeClient={activeClient}
-              onActivatePlan={(planCode: PlanCode) => {
-                setDataset((prev) => ({
-                  ...prev,
-                  clients: prev.clients.map((c) =>
-                    c.id === activeClient.id
-                      ? { ...c, plan: planCode, subStatus: 'ACTIVE' }
-                      : c
-                  ),
-                }));
-                trackAction(`Ativação de plano ${planCode}`);
-              }}
-            />
-          )}
+          {tab === 'tutorial' && <TutorialView onNavigate={setTab} />}
         </main>
       </div>
     </div>

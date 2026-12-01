@@ -10,9 +10,7 @@ export type TabKey =
   | 'fiscalizacao'
   | 'assistente'
   | 'governanca'
-  | 'planos';
-
-export type PlanCode = 'BASIC' | 'PRO' | 'ENTERPRISE';
+  | 'tutorial';
 
 export type ChecklistStatus =
   | 'COMPLIANT'
@@ -25,9 +23,6 @@ export interface ClientEstablishment {
   tradeName: string;
   cnpj: string;
   address: string;
-  plan: PlanCode;
-  gateway: 'STRIPE' | 'ASAAS';
-  subStatus: 'ACTIVE' | 'PENDING';
 }
 
 export interface EquipmentHistoryEntry {

@@ -7,7 +7,6 @@ import type {
   Equipment,
   GedDocument,
   MaintenanceItem,
-  PlanCode,
   RiskItem,
   TabKey,
 } from '../types/domain';
@@ -61,8 +60,6 @@ export function DashboardView({
             <span className="font-mono tabular-nums">{activeClient.cnpj}</span>
             <span aria-hidden="true">·</span>
             <span>{activeClient.address}</span>
-            <span aria-hidden="true">·</span>
-            <span>Plano {activeClient.plan}</span>
           </div>
         </div>
         <button
@@ -307,8 +304,6 @@ export function ClientsView({
   const [tradeName, setTradeName] = useState('');
   const [cnpj, setCnpj] = useState('');
   const [address, setAddress] = useState('');
-  const [plan, setPlan] = useState<PlanCode>('PRO');
-  const [gateway, setGateway] = useState<'STRIPE' | 'ASAAS'>('ASAAS');
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -317,9 +312,6 @@ export function ClientsView({
       tradeName: tradeName.trim(),
       cnpj: cnpj.trim(),
       address: address.trim(),
-      plan,
-      gateway,
-      subStatus: 'ACTIVE',
     });
     setTradeName('');
     setCnpj('');
@@ -333,7 +325,7 @@ export function ClientsView({
           Estabelecimentos e Clientes
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Gerencie clínicas e consultórios multi-tenant com isolamento por estabelecimento ativo.
+          Gerencie clínicas e consultórios com isolamento por estabelecimento ativo.
         </p>
       </div>
 
@@ -344,7 +336,7 @@ export function ClientsView({
         <h2 className="text-sm font-semibold text-slate-900">
           Cadastrar novo estabelecimento
         </h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <input
             className="lg:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
             placeholder="Nome fantasia / Razão social *"
@@ -366,46 +358,12 @@ export function ClientsView({
             onChange={(e) => setAddress(e.target.value)}
             required
           />
-          <select
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-teal-700"
-            value={plan}
-            onChange={(e) => setPlan(e.target.value as PlanCode)}
-          >
-            <option value="BASIC">Plano Básico</option>
-            <option value="PRO">Plano Profissional</option>
-            <option value="ENTERPRISE">Plano Empresarial</option>
-          </select>
           <button
             type="submit"
             className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800 whitespace-nowrap"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Adicionar</span>
-          </button>
-        </div>
-        <div className="flex items-center gap-3 text-xs text-slate-600">
-          <span>Gateway de cobrança:</span>
-          <button
-            type="button"
-            onClick={() => setGateway('ASAAS')}
-            className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-              gateway === 'ASAAS'
-                ? 'bg-slate-900 text-white'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-            }`}
-          >
-            ASAAS
-          </button>
-          <button
-            type="button"
-            onClick={() => setGateway('STRIPE')}
-            className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-              gateway === 'STRIPE'
-                ? 'bg-slate-900 text-white'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-            }`}
-          >
-            STRIPE
           </button>
         </div>
       </form>
@@ -430,12 +388,6 @@ export function ClientsView({
                     <span className="font-mono tabular-nums">{c.cnpj}</span>
                     <span aria-hidden="true">·</span>
                     <span>{c.address}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>Plano {c.plan}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>
-                      {c.gateway} ({c.subStatus === 'ACTIVE' ? 'Ativo' : 'Pendente'})
-                    </span>
                   </div>
                 </div>
               </div>

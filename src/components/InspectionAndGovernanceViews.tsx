@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Check, Plus, Printer, Search, Send } from 'lucide-react';
-import { DISCLAIMERS, PLAN_DEFINITIONS } from '../data/seed';
+import { ArrowRight, Plus, Printer, Search, Send } from 'lucide-react';
+import { DISCLAIMERS } from '../data/seed';
 import type {
   AiInteraction,
   AnnualEvaluation,
@@ -10,8 +10,8 @@ import type {
   GedDocument,
   MaintenanceItem,
   OrgNode,
-  PlanCode,
   RiskItem,
+  TabKey,
   TrainingRecord,
 } from '../types/domain';
 import {
@@ -648,113 +648,126 @@ export function GovernanceView({
   );
 }
 
-interface PlansViewProps {
-  activeClient: ClientEstablishment;
-  onActivatePlan: (planCode: PlanCode, planName: string) => void;
+interface TutorialViewProps {
+  onNavigate: (tab: TabKey) => void;
 }
 
-export function PlansView({ activeClient, onActivatePlan }: PlansViewProps) {
-  const [webhookMsg, setWebhookMsg] = useState('');
+const TUTORIAL_STEPS: {
+  step: string;
+  title: string;
+  description: string;
+  tab: TabKey;
+  actionLabel: string;
+}[] = [
+  {
+    step: '01',
+    title: 'Selecione ou cadastre o estabelecimento',
+    description:
+      'Use o seletor no topo da tela para alternar entre clínicas e consultórios, ou acesse a aba Clientes para cadastrar novas unidades com CNPJ e endereço. Todos os registros ficam isolados por estabelecimento ativo.',
+    tab: 'clientes',
+    actionLabel: 'Ir para Clientes',
+  },
+  {
+    step: '02',
+    title: 'Cadastre os equipamentos e acompanhe movimentações',
+    description:
+      'Registre cada equipamento com categoria, localização e número de registro ANVISA. Sempre que um aparelho mudar de sala ou entrar em manutenção, atualize em "Movimentar / Status" para manter o histórico completo.',
+    tab: 'equipamentos',
+    actionLabel: 'Ir para Equipamentos',
+  },
+  {
+    step: '03',
+    title: 'Agende manutenções preventivas e calibrações',
+    description:
+      'Vincule preventivas, corretivas ou calibrações aos equipamentos cadastrados. O painel destaca prazos próximos e atrasos automaticamente e permite concluir cada atividade com registro da data.',
+    tab: 'manutencoes',
+    actionLabel: 'Ir para Manutenções',
+  },
+  {
+    step: '04',
+    title: 'Organize documentos e validades no GED',
+    description:
+      'Cadastre certificados de calibração, manuais, POPs, planos e laudos técnicos informando a data de validade. O sistema sinaliza documentos vencidos ou que vencem nos próximos 30 dias.',
+    tab: 'documentos',
+    actionLabel: 'Ir para Documentos (GED)',
+  },
+  {
+    step: '05',
+    title: 'Preencha o Checklist RDC nº 509/2021 e anexe evidências',
+    description:
+      'Classifique cada requisito como Atendido, Parcialmente atendido, Não atendido ou Não aplicável, e registre referências de documentos ou rotinas que comprovam a conformidade.',
+    tab: 'checklist',
+    actionLabel: 'Ir para Checklist',
+  },
+  {
+    step: '06',
+    title: 'Registre treinamentos, riscos e ocorrências internas',
+    description:
+      'Mantenha a lista de capacitações da equipe em Treinamentos e utilize a matriz Probabilidade × Impacto em Riscos & Ocorrências para priorizar ações preventivas e registros internos.',
+    tab: 'riscos',
+    actionLabel: 'Ir para Riscos & Ocorrências',
+  },
+  {
+    step: '07',
+    title: 'Consolide e imprima no Modo Fiscalização',
+    description:
+      'Em caso de auditoria ou conferência, use a busca global no Modo Fiscalização (por exemplo: "autoclave", "documentos vencidos", "manutenções atrasadas") e clique em Imprimir / Exportar PDF.',
+    tab: 'fiscalizacao',
+    actionLabel: 'Abrir Modo Fiscalização',
+  },
+  {
+    step: '08',
+    title: 'Use o Assistente, Governança e Modo Offline',
+    description:
+      'Consulte pendências da unidade ativa pelo Assistente IA, registre organograma e avaliação anual em Governança e, se estiver sem internet no iPad, o botão Online/Offline mantém as alterações na fila local até a sincronização.',
+    tab: 'assistente',
+    actionLabel: 'Abrir Assistente IA',
+  },
+];
 
+export function TutorialView({ onNavigate }: TutorialViewProps) {
   return (
     <div className="space-y-6">
       <div className="border-b border-slate-200 pb-4">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Planos, Checkout e Simulação de Webhook
+          Tutorial de Uso do Aplicativo
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Gerencie o plano contratado para{' '}
-          <span className="font-semibold text-slate-700">
-            {activeClient.tradeName}
-          </span>{' '}
-          (Gateway {activeClient.gateway} · Status {activeClient.subStatus}).
+          Guia prático para configurar o estabelecimento e manter a gestão documental baseada na RDC nº 509/2021.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-        {PLAN_DEFINITIONS.map((plan) => {
-          const isCurrent = activeClient.plan === plan.code;
-          return (
-            <div
-              key={plan.code}
-              className={`rounded-xl border bg-white p-6 flex flex-col justify-between gap-5 ${
-                isCurrent ? 'border-teal-700' : 'border-slate-200'
-              }`}
-            >
-              <div className="space-y-4">
-                <div>
-                  <p className="text-xs font-medium text-slate-500">
-                    {plan.audience}
-                  </p>
-                  <div className="mt-1 flex items-baseline justify-between gap-2">
-                    <h2 className="text-lg font-bold text-slate-900">
-                      {plan.name}
-                    </h2>
-                    <span className="font-mono text-sm font-semibold tabular-nums text-slate-900">
-                      {plan.priceMonthly}
-                    </span>
-                  </div>
-                </div>
-
-                <dl className="divide-y divide-slate-100 border-t border-slate-100 text-xs">
-                  <div className="flex items-center justify-between py-2">
-                    <dt className="text-slate-500">Unidades</dt>
-                    <dd className="font-mono font-medium text-slate-900">
-                      {plan.limits.clinics}
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between py-2">
-                    <dt className="text-slate-500">Equipamentos</dt>
-                    <dd className="font-mono font-medium text-slate-900">
-                      {plan.limits.equipment}
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between py-2">
-                    <dt className="text-slate-500">Usuários</dt>
-                    <dd className="font-mono font-medium text-slate-900">
-                      {plan.limits.users}
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between py-2">
-                    <dt className="text-slate-500">Suporte</dt>
-                    <dd className="font-medium text-slate-900">
-                      {plan.limits.support}
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  onActivatePlan(plan.code, plan.name);
-                  setWebhookMsg(
-                    `Checkout simulado e webhook SUBSCRIPTION_ACTIVATED aplicado ao plano ${plan.name} (${activeClient.gateway}).`
-                  );
-                }}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
-                  isCurrent
-                    ? 'bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100'
-                    : 'bg-teal-700 text-white hover:bg-teal-800'
-                }`}
-              >
-                {isCurrent && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
-                <span>
-                  {isCurrent
-                    ? `Plano Atual (${plan.name})`
-                    : `Ativar ${plan.name} (Simular)`}
-                </span>
-              </button>
+      <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200">
+        {TUTORIAL_STEPS.map((item) => (
+          <div
+            key={item.step}
+            className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          >
+            <div className="space-y-1 max-w-3xl">
+              <h2 className="text-sm font-semibold text-slate-900">
+                <span className="font-mono text-teal-700 mr-2">{item.step}.</span>
+                {item.title}
+              </h2>
+              <p className="text-sm leading-relaxed text-slate-600">
+                {item.description}
+              </p>
             </div>
-          );
-        })}
+            <button
+              type="button"
+              onClick={() => onNavigate(item.tab)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 self-start sm:self-center"
+            >
+              <span>{item.actionLabel}</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        ))}
       </div>
 
-      {webhookMsg && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900">
-          {webhookMsg}
-        </div>
-      )}
+      <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 px-5 py-4 text-xs leading-relaxed text-amber-950 space-y-1.5">
+        <p>{DISCLAIMERS.resp}</p>
+        <p className="text-amber-900/90">{DISCLAIMERS.noGov}</p>
+      </div>
     </div>
   );
 }

@@ -14,18 +14,12 @@ export const INITIAL_DATASET: AppDataset = {
       tradeName: 'Clínica Odontológica Central',
       cnpj: '23.456.789/0001-10',
       address: 'Av. T-63, 1200 - Goiânia, GO',
-      plan: 'PRO',
-      gateway: 'STRIPE',
-      subStatus: 'ACTIVE',
     },
     {
       id: 'cli-2',
       tradeName: 'Consultório Médico Estrela',
       cnpj: '34.567.890/0001-20',
       address: 'Rua 15, 450 - Goiânia, GO',
-      plan: 'BASIC',
-      gateway: 'ASAAS',
-      subStatus: 'ACTIVE',
     },
   ],
   equipment: [
@@ -181,55 +175,3 @@ export const INITIAL_DATASET: AppDataset = {
   ],
   evaluations: [],
 };
-
-export interface PlanDefinition {
-  code: 'BASIC' | 'PRO' | 'ENTERPRISE';
-  name: string;
-  audience: string;
-  priceMonthly: string;
-  limits: {
-    clinics: string;
-    equipment: string;
-    users: string;
-    support: string;
-  };
-}
-
-export const PLAN_DEFINITIONS: PlanDefinition[] = [
-  {
-    code: 'BASIC',
-    name: 'Básico',
-    audience: 'Para consultórios individuais',
-    priceMonthly: 'R$ 149/mês',
-    limits: {
-      clinics: 'Até 1 clínica',
-      equipment: '25 equipamentos',
-      users: '5 usuários',
-      support: 'Padrão (e-mail)',
-    },
-  },
-  {
-    code: 'PRO',
-    name: 'Profissional',
-    audience: 'Para clínicas em crescimento',
-    priceMonthly: 'R$ 349/mês',
-    limits: {
-      clinics: 'Até 10 clínicas',
-      equipment: '200 equipamentos',
-      users: '30 usuários',
-      support: 'Prioritário + GED ampliado',
-    },
-  },
-  {
-    code: 'ENTERPRISE',
-    name: 'Empresarial',
-    audience: 'Para redes e hospitais-dia',
-    priceMonthly: 'R$ 890/mês',
-    limits: {
-      clinics: 'Até 100 clínicas',
-      equipment: '2.000 equipamentos',
-      users: '250 usuários',
-      support: 'Dedicado + multiunidade',
-    },
-  },
-];
