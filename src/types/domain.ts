@@ -1,4 +1,5 @@
 export type TabKey =
+  | 'menu'
   | 'dashboard'
   | 'clientes'
   | 'equipamentos'
@@ -21,7 +22,12 @@ export type ChecklistStatus =
 export interface ClientEstablishment {
   id: string;
   tradeName: string;
+  legalName: string;
   cnpj: string;
+  stateRegistration: string;
+  technicalResponsible: string;
+  phone: string;
+  email: string;
   address: string;
 }
 

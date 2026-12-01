@@ -7,6 +7,7 @@ import {
   ClipboardCheck,
   FileText,
   GraduationCap,
+  Home,
   LayoutDashboard,
   Network,
   ShieldAlert,
@@ -26,22 +27,25 @@ import {
   InspectionView,
   TutorialView,
 } from './components/InspectionAndGovernanceViews';
+import { MainMenuView } from './components/MainMenuView';
 import { ClientsView, DashboardView } from './components/OverviewAndClients';
 import {
   DocumentsView,
   EquipmentView,
   MaintenancesView,
 } from './components/TechInventoryViews';
-import { INITIAL_DATASET } from './data/seed';
+import { COMPANY_NAME, INITIAL_DATASET } from './data/seed';
 import type {
   AppDataset,
   ChecklistStatus,
+  ClientEstablishment,
   Equipment,
   OfflineQueueItem,
   TabKey,
 } from './types/domain';
+import { getMaintBadge } from './utils/compliance';
 
-const STORAGE_KEY = 'healthtech_rdc509_dataset_v1';
+const STORAGE_KEY = 'vbr_gestao_dataset_v2';
 
 interface NavGroup {
   label: string;
@@ -50,10 +54,11 @@ interface NavGroup {
 
 const NAV_GROUPS: NavGroup[] = [
   {
-    label: 'Visão Geral',
+    label: 'Início',
     items: [
+      { key: 'menu', label: 'Menu Principal', icon: Home },
       { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-      { key: 'clientes', label: 'Clientes', icon: Building2 },
+      { key: 'clientes', label: 'Clientes & Cadastro', icon: Building2 },
     ],
   },
   {
@@ -84,8 +89,9 @@ const NAV_GROUPS: NavGroup[] = [
 ];
 
 const TAB_LABELS: Record<TabKey, string> = {
+  menu: 'Menu Principal',
   dashboard: 'Dashboard',
-  clientes: 'Clientes',
+  clientes: 'Clientes & Cadastro',
   equipamentos: 'Equipamentos',
   manutencoes: 'Manutenções',
   documentos: 'Documentos (GED)',
@@ -98,17 +104,35 @@ const TAB_LABELS: Record<TabKey, string> = {
   tutorial: 'Tutorial de Uso',
 };
 
+function normalizeClient(raw: Partial<ClientEstablishment>, idx: number): ClientEstablishment {
+  return {
+    id: raw.id || `cli-${idx + 1}`,
+    tradeName: raw.tradeName || `Unidade ${idx + 1}`,
+    legalName: raw.legalName || raw.tradeName || COMPANY_NAME,
+    cnpj: raw.cnpj || '00.000.000/0001-00',
+    stateRegistration: raw.stateRegistration || '',
+    technicalResponsible: raw.technicalResponsible || '',
+    phone: raw.phone || '',
+    email: raw.email || '',
+    address: raw.address || '',
+  };
+}
+
 function loadInitialDataset(): AppDataset {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(STORAGE_KEY) ||
+      window.localStorage.getItem('healthtech_rdc509_dataset_v1');
     if (!raw) return INITIAL_DATASET;
     const parsed = JSON.parse(raw) as Partial<AppDataset>;
     if (!parsed || !Array.isArray(parsed.clients) || parsed.clients.length === 0) {
       return INITIAL_DATASET;
     }
     return {
-      clients: parsed.clients,
-      equipment: Array.isArray(parsed.equipment) ? parsed.equipment : INITIAL_DATASET.equipment,
+      clients: parsed.clients.map((c, idx) => normalizeClient(c, idx)),
+      equipment: Array.isArray(parsed.equipment)
+        ? parsed.equipment
+        : INITIAL_DATASET.equipment,
       maintenances: Array.isArray(parsed.maintenances)
         ? parsed.maintenances
         : INITIAL_DATASET.maintenances,
@@ -138,7 +162,7 @@ function loadInitialDataset(): AppDataset {
 }
 
 export default function App() {
-  const [tab, setTab] = useState<TabKey>('dashboard');
+  const [tab, setTab] = useState<TabKey>('menu');
   const [dataset, setDataset] = useState<AppDataset>(() => loadInitialDataset());
   const [activeClientId, setActiveClientId] = useState<string>(
     () => dataset.clients[0]?.id || INITIAL_DATASET.clients[0].id
@@ -212,6 +236,14 @@ export default function App() {
     [dataset.evaluations, activeClient.id]
   );
 
+  const overdueMaintCount = useMemo(
+    () =>
+      clientMaint.filter(
+        (m) => getMaintBadge(m.nextDueDate, m.completedAt).overdue
+      ).length,
+    [clientMaint]
+  );
+
   function trackAction(label: string) {
     if (!isOnline) {
       setOfflineQueue((prev) => [
@@ -231,18 +263,23 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       {/* Top Bar */}
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white px-4 sm:px-6 h-14 flex items-center justify-between gap-8 no-print">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white px-4 sm:px-6 h-14 flex items-center justify-between gap-4 no-print">
         <div className="flex items-center gap-3 min-w-0">
-          <span className="font-display text-base font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0">
-            HealthTech Gestão
-          </span>
+          <button
+            type="button"
+            onClick={() => setTab('menu')}
+            title={COMPANY_NAME}
+            className="font-display text-sm sm:text-base font-bold tracking-tight text-slate-900 hover:text-teal-700 truncate max-w-[200px] sm:max-w-[360px] lg:max-w-[480px] text-left transition-colors"
+          >
+            {COMPANY_NAME}
+          </button>
           <span
             aria-hidden="true"
-            className="hidden sm:inline text-slate-300 select-none"
+            className="hidden md:inline text-slate-300 select-none"
           >
             /
           </span>
-          <span className="hidden sm:inline truncate text-xs font-medium text-slate-500">
+          <span className="hidden md:inline truncate text-xs font-medium text-slate-500">
             {TAB_LABELS[tab]}
           </span>
         </div>
@@ -252,7 +289,7 @@ export default function App() {
             aria-label="Selecionar estabelecimento ativo"
             value={activeClient.id}
             onChange={(e) => setActiveClientId(e.target.value)}
-            className="max-w-[220px] truncate rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 focus-visible:outline-2 focus-visible:outline-teal-700"
+            className="max-w-[180px] sm:max-w-[230px] truncate rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 focus-visible:outline-2 focus-visible:outline-teal-700"
           >
             {dataset.clients.map((c) => (
               <option key={c.id} value={c.id}>
@@ -275,7 +312,9 @@ export default function App() {
             ) : (
               <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
             )}
-            <span>{isOnline ? 'Online' : 'Offline (Simular)'}</span>
+            <span className="hidden sm:inline">
+              {isOnline ? 'Online' : 'Offline (Simular)'}
+            </span>
           </button>
         </div>
       </header>
@@ -366,6 +405,26 @@ export default function App() {
 
         {/* Main Viewport */}
         <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+          {tab === 'menu' && (
+            <MainMenuView
+              activeClient={activeClient}
+              counts={{
+                clients: dataset.clients.length,
+                equipment: clientEq.length,
+                maintenances: clientMaint.length,
+                overdueMaintenances: overdueMaintCount,
+                documents: clientDocs.length,
+                checklist: clientCheck.length,
+                trainings: clientTrain.length,
+                risks: clientRisks.length,
+                occurrences: clientOcc.length,
+                orgNodes: clientOrg.length,
+                evaluations: clientEval.length,
+              }}
+              onNavigate={setTab}
+            />
+          )}
+
           {tab === 'dashboard' && (
             <DashboardView
               activeClient={activeClient}
@@ -375,13 +434,19 @@ export default function App() {
               checklist={clientCheck}
               risks={clientRisks}
               onNavigate={setTab}
+              onBackToMenu={() => setTab('menu')}
             />
           )}
 
           {tab === 'clientes' && (
             <ClientsView
               clients={dataset.clients}
-              activeClientId={activeClient.id}
+              activeClient={activeClient}
+              allEquipment={dataset.equipment}
+              allMaintenances={dataset.maintenances}
+              allDocuments={dataset.documents}
+              allTrainings={dataset.trainings}
+              allRisks={dataset.risks}
               onSelectClient={(id) => setActiveClientId(id)}
               onAddClient={(data) => {
                 const newId = `cli-${Date.now()}`;
@@ -392,12 +457,24 @@ export default function App() {
                 setActiveClientId(newId);
                 trackAction('Cadastro de estabelecimento');
               }}
+              onUpdateClient={(updated) => {
+                setDataset((prev) => ({
+                  ...prev,
+                  clients: prev.clients.map((c) =>
+                    c.id === updated.id ? updated : c
+                  ),
+                }));
+                trackAction('Atualização de dados cadastrais');
+              }}
+              onBackToMenu={() => setTab('menu')}
             />
           )}
 
           {tab === 'equipamentos' && (
             <EquipmentView
+              activeClient={activeClient}
               equipment={clientEq}
+              maintenances={clientMaint}
               onAddEquipment={(data) => {
                 const today = new Date().toISOString().slice(0, 10);
                 const newEq: Equipment = {
@@ -438,11 +515,13 @@ export default function App() {
                 }));
                 trackAction('Movimentação de equipamento');
               }}
+              onBackToMenu={() => setTab('menu')}
             />
           )}
 
           {tab === 'manutencoes' && (
             <MaintenancesView
+              activeClient={activeClient}
               equipment={clientEq}
               maintenances={clientMaint}
               onAddMaintenance={(data) => {
@@ -469,11 +548,13 @@ export default function App() {
                 }));
                 trackAction('Conclusão de manutenção');
               }}
+              onBackToMenu={() => setTab('menu')}
             />
           )}
 
           {tab === 'documentos' && (
             <DocumentsView
+              activeClient={activeClient}
               documents={clientDocs}
               onAddDocument={(data) => {
                 const ref =
@@ -497,11 +578,13 @@ export default function App() {
                 }));
                 trackAction('Cadastro de documento GED');
               }}
+              onBackToMenu={() => setTab('menu')}
             />
           )}
 
           {tab === 'checklist' && (
             <ChecklistView
+              activeClient={activeClient}
               checklist={clientCheck}
               onUpdateStatus={(id, status: ChecklistStatus) => {
                 setDataset((prev) => ({
@@ -555,11 +638,13 @@ export default function App() {
                 }));
                 trackAction('Adição de item ao checklist');
               }}
+              onBackToMenu={() => setTab('menu')}
             />
           )}
 
           {tab === 'treinamentos' && (
             <TrainingsView
+              activeClient={activeClient}
               trainings={clientTrain}
               onAddTraining={(data) => {
                 setDataset((prev) => ({
@@ -584,11 +669,13 @@ export default function App() {
                 }));
                 trackAction('Atualização de presença em treinamento');
               }}
+              onBackToMenu={() => setTab('menu')}
             />
           )}
 
           {tab === 'riscos' && (
             <RisksView
+              activeClient={activeClient}
               risks={clientRisks}
               occurrences={clientOcc}
               onAddRisk={(data) => {
@@ -619,6 +706,7 @@ export default function App() {
                 }));
                 trackAction('Registro de ocorrência');
               }}
+              onBackToMenu={() => setTab('menu')}
             />
           )}
 
@@ -631,7 +719,9 @@ export default function App() {
               checklist={clientCheck}
               trainings={clientTrain}
               risks={clientRisks}
+              occurrences={clientOcc}
               evaluations={clientEval}
+              onBackToMenu={() => setTab('menu')}
             />
           )}
 
@@ -644,11 +734,13 @@ export default function App() {
               trainings={clientTrain}
               risks={clientRisks}
               checklist={clientCheck}
+              onBackToMenu={() => setTab('menu')}
             />
           )}
 
           {tab === 'governanca' && (
             <GovernanceView
+              activeClient={activeClient}
               orgNodes={clientOrg}
               evaluations={clientEval}
               onAddOrgNode={(data) => {
@@ -679,10 +771,16 @@ export default function App() {
                 }));
                 trackAction('Registro de avaliação anual');
               }}
+              onBackToMenu={() => setTab('menu')}
             />
           )}
 
-          {tab === 'tutorial' && <TutorialView onNavigate={setTab} />}
+          {tab === 'tutorial' && (
+            <TutorialView
+              onNavigate={setTab}
+              onBackToMenu={() => setTab('menu')}
+            />
+          )}
         </main>
       </div>
     </div>

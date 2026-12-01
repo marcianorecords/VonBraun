@@ -1,5 +1,8 @@
 import type { AppDataset } from '../types/domain';
 
+export const COMPANY_NAME =
+  'VBR MANUTENCAO E REPARACAO DE MAQUINAS E EQUIPAMENTOS INDUSTRIAIS LTDA';
+
 export const DISCLAIMERS = {
   noGov:
     'Este sistema não possui integração automática com sistemas governamentais, ANVISA ou vigilâncias sanitárias; os registros e notificações são internos para apoio à gestão do estabelecimento.',
@@ -11,15 +14,26 @@ export const INITIAL_DATASET: AppDataset = {
   clients: [
     {
       id: 'cli-1',
-      tradeName: 'Clínica Odontológica Central',
+      tradeName: 'VBR Manutenção — Unidade Matriz',
+      legalName:
+        'VBR MANUTENCAO E REPARACAO DE MAQUINAS E EQUIPAMENTOS INDUSTRIAIS LTDA',
       cnpj: '23.456.789/0001-10',
-      address: 'Av. T-63, 1200 - Goiânia, GO',
+      stateRegistration: 'CREA-GO / Alvará 2026-0418',
+      technicalResponsible: 'Eng. Marcos Andrade',
+      phone: '(62) 3241-8800',
+      email: 'engenharia@vbrmanutencao.com.br',
+      address: 'Av. T-63, 1200, Setor Bueno - Goiânia, GO',
     },
     {
       id: 'cli-2',
-      tradeName: 'Consultório Médico Estrela',
+      tradeName: 'Instituto Médico & Clínica Estrela',
+      legalName: 'Instituto Médico e Odontológico Estrela Ltda',
       cnpj: '34.567.890/0001-20',
-      address: 'Rua 15, 450 - Goiânia, GO',
+      stateRegistration: 'Alvará Sanitário 2026-1192',
+      technicalResponsible: 'Dra. Camila Souza',
+      phone: '(62) 3942-5100',
+      email: 'qualidade@clinicaestrela.com.br',
+      address: 'Rua 15, 450, Setor Marista - Goiânia, GO',
     },
   ],
   equipment: [

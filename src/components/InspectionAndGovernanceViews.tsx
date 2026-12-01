@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowRight, Plus, Printer, Search, Send } from 'lucide-react';
-import { DISCLAIMERS } from '../data/seed';
+import { ArrowRight, Plus, Search, Send } from 'lucide-react';
+import { COMPANY_NAME, DISCLAIMERS } from '../data/seed';
 import type {
   AiInteraction,
   AnnualEvaluation,
@@ -9,6 +9,7 @@ import type {
   Equipment,
   GedDocument,
   MaintenanceItem,
+  OccurrenceRecord,
   OrgNode,
   RiskItem,
   TabKey,
@@ -21,6 +22,11 @@ import {
   getMaintBadge,
   getRiskMeta,
 } from '../utils/compliance';
+import {
+  PrintReportFooter,
+  PrintReportHeader,
+  ScreenToolbar,
+} from './PrintReportShell';
 
 interface InspectionViewProps {
   activeClient: ClientEstablishment;
@@ -30,7 +36,9 @@ interface InspectionViewProps {
   checklist: ChecklistItem[];
   trainings: TrainingRecord[];
   risks: RiskItem[];
+  occurrences: OccurrenceRecord[];
   evaluations: AnnualEvaluation[];
+  onBackToMenu: () => void;
 }
 
 export function InspectionView({
@@ -41,7 +49,9 @@ export function InspectionView({
   checklist,
   trainings,
   risks,
+  occurrences,
   evaluations,
+  onBackToMenu,
 }: InspectionViewProps) {
   const [searchQ, setSearchQ] = useState('');
   const sq = searchQ.trim().toLowerCase();
@@ -93,31 +103,34 @@ export function InspectionView({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-slate-200 bg-white p-6 flex flex-wrap items-center justify-between gap-4">
+      <ScreenToolbar
+        onBackToMenu={onBackToMenu}
+        onPrint={() => window.print()}
+        printLabel="Imprimir Dossiê / Exportar PDF"
+      />
+
+      <PrintReportHeader
+        reportTitle="Dossiê Consolidado de Fiscalização — RDC nº 509/2021"
+        activeClient={activeClient}
+        subtitle={`Aderência Checklist: ${adherence}% · ${equipment.length} equipamento(s) · ${maintenances.length} manutenção(ões) · ${documents.length} documento(s)`}
+      />
+
+      <div className="rounded-xl border border-slate-200 bg-white p-6 flex flex-wrap items-center justify-between gap-4 no-print">
         <div>
           <p className="text-xs font-medium text-teal-700">
-            Dossiê Consolidado — RDC nº 509/2021
+            {COMPANY_NAME}
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
             Modo Fiscalização — {activeClient.tradeName}
           </h1>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-            <span className="font-mono tabular-nums">{activeClient.cnpj}</span>
+            <span>{activeClient.legalName}</span>
             <span aria-hidden="true">·</span>
-            <span>{activeClient.address}</span>
+            <span className="font-mono tabular-nums">{activeClient.cnpj}</span>
             <span aria-hidden="true">·</span>
             <span>Aderência Checklist: {adherence}%</span>
           </div>
         </div>
-
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800 no-print whitespace-nowrap shrink-0"
-        >
-          <Printer className="h-4 w-4" aria-hidden="true" />
-          <span>Imprimir / Exportar PDF</span>
-        </button>
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3 no-print">
@@ -221,6 +234,7 @@ export function InspectionView({
             <div className="divide-y divide-slate-100">
               {filteredMaint.map((m) => {
                 const b = getMaintBadge(m.nextDueDate, m.completedAt);
+                const eq = equipment.find((e) => e.id === m.equipmentId);
                 return (
                   <div
                     key={m.id}
@@ -231,7 +245,9 @@ export function InspectionView({
                         {m.title}
                       </p>
                       <p className="text-slate-500">
-                        {m.type} · Vencimento{' '}
+                        {m.type}
+                        {eq ? ` · ${eq.name}` : ''}
+                        {' · '}Vencimento{' '}
                         <span className="font-mono tabular-nums">{m.nextDueDate}</span>
                       </p>
                     </div>
@@ -265,11 +281,9 @@ export function InspectionView({
               </span>
             </div>
             <div className="px-5 py-3.5 flex items-center justify-between">
-              <span className="text-slate-600">Riscos mapeados</span>
+              <span className="text-slate-600">Riscos e ocorrências</span>
               <span className="font-mono font-semibold tabular-nums text-slate-900">
-                {risks.length} (
-                {risks.filter((r) => getRiskMeta(r.prob, r.imp).level === 'Crítico').length}{' '}
-                críticos)
+                {risks.length} riscos · {occurrences.length} ocorrências
               </span>
             </div>
             <div className="px-5 py-3.5 flex items-center justify-between">
@@ -282,7 +296,7 @@ export function InspectionView({
         </section>
       </div>
 
-      {/* Checklist Details for Print */}
+      {/* Checklist Details */}
       {checklist.length > 0 && (
         <section className="rounded-xl border border-slate-200 bg-white">
           <div className="border-b border-slate-200 px-5 py-3.5">
@@ -313,7 +327,64 @@ export function InspectionView({
         </section>
       )}
 
-      <p className="text-xs text-slate-500">{DISCLAIMERS.resp}</p>
+      {/* Risks & Trainings Details for Print */}
+      {(risks.length > 0 || trainings.length > 0) && (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          {risks.length > 0 && (
+            <section className="rounded-xl border border-slate-200 bg-white">
+              <div className="border-b border-slate-200 px-5 py-3.5">
+                <h2 className="text-sm font-semibold text-slate-900">
+                  Riscos Mapeados ({risks.length})
+                </h2>
+              </div>
+              <div className="divide-y divide-slate-100">
+                {risks.map((r) => {
+                  const meta = getRiskMeta(r.prob, r.imp);
+                  return (
+                    <div key={r.id} className="px-5 py-3 text-xs flex justify-between gap-3">
+                      <div>
+                        <p className="font-semibold text-slate-900">{r.title}</p>
+                        <p className="text-slate-500">Ação: {r.action || '—'}</p>
+                      </div>
+                      <span className={`font-semibold whitespace-nowrap ${meta.textClass}`}>
+                        {meta.level} (P{r.prob}×I{r.imp})
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {trainings.length > 0 && (
+            <section className="rounded-xl border border-slate-200 bg-white">
+              <div className="border-b border-slate-200 px-5 py-3.5">
+                <h2 className="text-sm font-semibold text-slate-900">
+                  Capacitações Registradas ({trainings.length})
+                </h2>
+              </div>
+              <div className="divide-y divide-slate-100">
+                {trainings.map((t) => (
+                  <div key={t.id} className="px-5 py-3 text-xs flex justify-between gap-3">
+                    <div>
+                      <p className="font-semibold text-slate-900">{t.title}</p>
+                      <p className="text-slate-500">
+                        {t.participant || '—'} · Instr.: {t.instructor} · {t.date}
+                      </p>
+                    </div>
+                    <span className="font-semibold text-slate-700 whitespace-nowrap">
+                      {t.attended ? 'Presente' : 'Pendente'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      )}
+
+      <p className="text-xs text-slate-500 no-print">{DISCLAIMERS.resp}</p>
+      <PrintReportFooter />
     </div>
   );
 }
@@ -326,6 +397,7 @@ interface AssistantViewProps {
   trainings: TrainingRecord[];
   risks: RiskItem[];
   checklist: ChecklistItem[];
+  onBackToMenu: () => void;
 }
 
 const SUGGESTED_QUESTIONS = [
@@ -344,6 +416,7 @@ export function AssistantView({
   trainings,
   risks,
   checklist,
+  onBackToMenu,
 }: AssistantViewProps) {
   const [aiQ, setAiQ] = useState('');
   const [historyByClient, setHistoryByClient] = useState<
@@ -380,7 +453,18 @@ export function AssistantView({
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-slate-200 pb-4">
+      <ScreenToolbar
+        onBackToMenu={onBackToMenu}
+        onPrint={history.length > 0 ? () => window.print() : undefined}
+        printLabel="Imprimir Consultas / PDF"
+      />
+
+      <PrintReportHeader
+        reportTitle="Relatório de Consultas do Assistente de Gestão"
+        activeClient={activeClient}
+      />
+
+      <div className="border-b border-slate-200 pb-4 no-print">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           Assistente de Gestão — {activeClient.tradeName}
         </h1>
@@ -389,7 +473,7 @@ export function AssistantView({
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 no-print">
         {SUGGESTED_QUESTIONS.map((s) => (
           <button
             key={s}
@@ -407,11 +491,11 @@ export function AssistantView({
           e.preventDefault();
           handleAsk();
         }}
-        className="flex flex-wrap gap-2"
+        className="flex flex-wrap gap-2 no-print"
       >
         <input
           className="flex-1 min-w-[240px] rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
-          placeholder="Pergunte sobre manutenções, documentos, treinamentos, riscos ou checklist desta clínica..."
+          placeholder="Pergunte sobre manutenções, documentos, treinamentos, riscos ou checklist desta unidade..."
           value={aiQ}
           onChange={(e) => setAiQ(e.target.value)}
         />
@@ -445,22 +529,28 @@ export function AssistantView({
           ))}
         </div>
       )}
+
+      <PrintReportFooter />
     </div>
   );
 }
 
 interface GovernanceViewProps {
+  activeClient: ClientEstablishment;
   orgNodes: OrgNode[];
   evaluations: AnnualEvaluation[];
   onAddOrgNode: (data: Omit<OrgNode, 'id' | 'clientId'>) => void;
   onAddEvaluation: (data: Omit<AnnualEvaluation, 'id' | 'clientId'>) => void;
+  onBackToMenu: () => void;
 }
 
 export function GovernanceView({
+  activeClient,
   orgNodes,
   evaluations,
   onAddOrgNode,
   onAddEvaluation,
+  onBackToMenu,
 }: GovernanceViewProps) {
   const [orgForm, setOrgForm] = useState({ role: '', sector: '', resp: '' });
   const [evalForm, setEvalForm] = useState({
@@ -495,7 +585,19 @@ export function GovernanceView({
 
   return (
     <div className="space-y-8">
-      <div className="border-b border-slate-200 pb-4">
+      <ScreenToolbar
+        onBackToMenu={onBackToMenu}
+        onPrint={() => window.print()}
+        printLabel="Imprimir Governança / PDF"
+      />
+
+      <PrintReportHeader
+        reportTitle="Relatório de Governança — Organograma e Avaliação Anual"
+        activeClient={activeClient}
+        subtitle="Estrutura de responsabilidades técnicas e avaliações de efetividade"
+      />
+
+      <div className="border-b border-slate-200 pb-4 no-print">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           Governança — Organograma e Avaliação Anual
         </h1>
@@ -511,7 +613,7 @@ export function GovernanceView({
         </h2>
         <form
           onSubmit={handleOrgSubmit}
-          className="rounded-xl border border-slate-200 bg-white p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+          className="rounded-xl border border-slate-200 bg-white p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 no-print"
         >
           <input
             className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
@@ -575,7 +677,7 @@ export function GovernanceView({
         </h2>
         <form
           onSubmit={handleEvalSubmit}
-          className="rounded-xl border border-slate-200 bg-white p-5 space-y-3"
+          className="rounded-xl border border-slate-200 bg-white p-5 space-y-3 no-print"
         >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <input
@@ -625,7 +727,11 @@ export function GovernanceView({
           </div>
         </form>
 
-        {evaluations.length > 0 && (
+        {evaluations.length === 0 ? (
+          <div className="rounded-xl border border-slate-200 bg-white px-6 py-8 text-center text-sm text-slate-500">
+            Nenhuma avaliação anual registrada para este estabelecimento.
+          </div>
+        ) : (
           <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200">
             {evaluations.map((ev) => (
               <div key={ev.id} className="p-5 space-y-1.5">
@@ -644,12 +750,15 @@ export function GovernanceView({
           </div>
         )}
       </section>
+
+      <PrintReportFooter />
     </div>
   );
 }
 
 interface TutorialViewProps {
   onNavigate: (tab: TabKey) => void;
+  onBackToMenu: () => void;
 }
 
 const TUTORIAL_STEPS: {
@@ -661,57 +770,57 @@ const TUTORIAL_STEPS: {
 }[] = [
   {
     step: '01',
-    title: 'Selecione ou cadastre o estabelecimento',
+    title: 'Navegue pelo Menu Principal e volte quando quiser',
     description:
-      'Use o seletor no topo da tela para alternar entre clínicas e consultórios, ou acesse a aba Clientes para cadastrar novas unidades com CNPJ e endereço. Todos os registros ficam isolados por estabelecimento ativo.',
+      'O Menu Principal organiza todos os temas do sistema. Ao entrar em qualquer módulo, você encontra o botão "Voltar ao Menu Principal" no topo da tela para retornar rapidamente.',
+    tab: 'menu',
+    actionLabel: 'Ver Menu Principal',
+  },
+  {
+    step: '02',
+    title: 'Atualize os dados cadastrais do estabelecimento',
+    description:
+      'Em Clientes e Dados Cadastrais você pode cadastrar novas unidades ou editar Razão Social, Nome Fantasia, CNPJ, Alvará/Registro, Responsável Técnico, Telefone, E-mail e Endereço.',
     tab: 'clientes',
     actionLabel: 'Ir para Clientes',
   },
   {
-    step: '02',
+    step: '03',
     title: 'Cadastre os equipamentos e acompanhe movimentações',
     description:
-      'Registre cada equipamento com categoria, localização e número de registro ANVISA. Sempre que um aparelho mudar de sala ou entrar em manutenção, atualize em "Movimentar / Status" para manter o histórico completo.',
+      'Registre cada equipamento com categoria, localização e número de registro ANVISA. Sempre que um aparelho mudar de sala ou entrar em manutenção, atualize em "Movimentar / Status".',
     tab: 'equipamentos',
     actionLabel: 'Ir para Equipamentos',
   },
   {
-    step: '03',
-    title: 'Agende manutenções preventivas e calibrações',
+    step: '04',
+    title: 'Agende manutenções vinculadas aos equipamentos',
     description:
-      'Vincule preventivas, corretivas ou calibrações aos equipamentos cadastrados. O painel destaca prazos próximos e atrasos automaticamente e permite concluir cada atividade com registro da data.',
+      'Vincule preventivas, corretivas ou calibrações aos equipamentos cadastrados. Os prazos e atrasos aparecem automaticamente e ficam ligados ao equipamento correspondente.',
     tab: 'manutencoes',
     actionLabel: 'Ir para Manutenções',
   },
   {
-    step: '04',
+    step: '05',
     title: 'Organize documentos e validades no GED',
     description:
-      'Cadastre certificados de calibração, manuais, POPs, planos e laudos técnicos informando a data de validade. O sistema sinaliza documentos vencidos ou que vencem nos próximos 30 dias.',
+      'Cadastre certificados de calibração, manuais, POPs, planos e laudos técnicos informando a data de validade para controle automático de vencimentos.',
     tab: 'documentos',
     actionLabel: 'Ir para Documentos (GED)',
   },
   {
-    step: '05',
-    title: 'Preencha o Checklist RDC nº 509/2021 e anexe evidências',
+    step: '06',
+    title: 'Preencha o Checklist, Treinamentos e Riscos',
     description:
-      'Classifique cada requisito como Atendido, Parcialmente atendido, Não atendido ou Não aplicável, e registre referências de documentos ou rotinas que comprovam a conformidade.',
+      'Avalie requisitos da RDC nº 509/2021 com evidências anexadas, registre capacitações da equipe e mantenha a matriz de riscos e ocorrências atualizada.',
     tab: 'checklist',
     actionLabel: 'Ir para Checklist',
   },
   {
-    step: '06',
-    title: 'Registre treinamentos, riscos e ocorrências internas',
-    description:
-      'Mantenha a lista de capacitações da equipe em Treinamentos e utilize a matriz Probabilidade × Impacto em Riscos & Ocorrências para priorizar ações preventivas e registros internos.',
-    tab: 'riscos',
-    actionLabel: 'Ir para Riscos & Ocorrências',
-  },
-  {
     step: '07',
-    title: 'Consolide e imprima no Modo Fiscalização',
+    title: 'Gere relatórios impressos em papel ou PDF em todas as telas',
     description:
-      'Em caso de auditoria ou conferência, use a busca global no Modo Fiscalização (por exemplo: "autoclave", "documentos vencidos", "manutenções atrasadas") e clique em Imprimir / Exportar PDF.',
+      'Todas as telas de dados possuem o botão "Imprimir / PDF", gerando relatórios formatados em A4 com o cabeçalho da VBR MANUTENCAO E REPARACAO DE MAQUINAS E EQUIPAMENTOS INDUSTRIAIS LTDA, dados da unidade e listagem vinculada.',
     tab: 'fiscalizacao',
     actionLabel: 'Abrir Modo Fiscalização',
   },
@@ -719,21 +828,27 @@ const TUTORIAL_STEPS: {
     step: '08',
     title: 'Use o Assistente, Governança e Modo Offline',
     description:
-      'Consulte pendências da unidade ativa pelo Assistente IA, registre organograma e avaliação anual em Governança e, se estiver sem internet no iPad, o botão Online/Offline mantém as alterações na fila local até a sincronização.',
+      'Consulte pendências da unidade ativa pelo Assistente IA, registre organograma e avaliação anual em Governança e utilize o botão Online/Offline quando trabalhar sem conexão.',
     tab: 'assistente',
     actionLabel: 'Abrir Assistente IA',
   },
 ];
 
-export function TutorialView({ onNavigate }: TutorialViewProps) {
+export function TutorialView({
+  onNavigate,
+  onBackToMenu,
+}: TutorialViewProps) {
   return (
     <div className="space-y-6">
+      <ScreenToolbar onBackToMenu={onBackToMenu} />
+
       <div className="border-b border-slate-200 pb-4">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+        <p className="text-xs font-semibold text-teal-700">{COMPANY_NAME}</p>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
           Tutorial de Uso do Aplicativo
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Guia prático para configurar o estabelecimento e manter a gestão documental baseada na RDC nº 509/2021.
+          Guia prático para configurar estabelecimentos, vincular registros e imprimir relatórios em papel ou PDF.
         </p>
       </div>
 

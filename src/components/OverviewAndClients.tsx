@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowRight, Building2, Check, Plus } from 'lucide-react';
+import { ArrowRight, Building2, Check, Pencil, Plus, X } from 'lucide-react';
 import { DISCLAIMERS } from '../data/seed';
 import type {
   ChecklistItem,
@@ -9,8 +9,14 @@ import type {
   MaintenanceItem,
   RiskItem,
   TabKey,
+  TrainingRecord,
 } from '../types/domain';
 import { getDocStatus, getMaintBadge, getRiskMeta } from '../utils/compliance';
+import {
+  PrintReportFooter,
+  PrintReportHeader,
+  ScreenToolbar,
+} from './PrintReportShell';
 
 interface DashboardViewProps {
   activeClient: ClientEstablishment;
@@ -20,6 +26,7 @@ interface DashboardViewProps {
   checklist: ChecklistItem[];
   risks: RiskItem[];
   onNavigate: (tab: TabKey) => void;
+  onBackToMenu: () => void;
 }
 
 export function DashboardView({
@@ -30,6 +37,7 @@ export function DashboardView({
   checklist,
   risks,
   onNavigate,
+  onBackToMenu,
 }: DashboardViewProps) {
   const overdueMaint = maintenances.filter(
     (m) => getMaintBadge(m.nextDueDate, m.completedAt).overdue
@@ -51,15 +59,29 @@ export function DashboardView({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4">
+      <ScreenToolbar
+        onBackToMenu={onBackToMenu}
+        onPrint={() => window.print()}
+        printLabel="Imprimir Relatório / PDF"
+      />
+
+      <PrintReportHeader
+        reportTitle="Relatório Executivo — Visão Geral da Unidade"
+        activeClient={activeClient}
+        subtitle="Indicadores consolidados e registros vinculados ao estabelecimento"
+      />
+
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4 no-print">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Visão Geral — {activeClient.tradeName}
+            Dashboard Geral — {activeClient.tradeName}
           </h1>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <span>{activeClient.legalName}</span>
+            <span aria-hidden="true">·</span>
             <span className="font-mono tabular-nums">{activeClient.cnpj}</span>
             <span aria-hidden="true">·</span>
-            <span>{activeClient.address}</span>
+            <span>Resp.: {activeClient.technicalResponsible || '—'}</span>
           </div>
         </div>
         <button
@@ -126,7 +148,10 @@ export function DashboardView({
             {expiredDocs.length}
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            <span className="font-mono tabular-nums">{expiringOrExpiredDocs.length}</span> requerem atenção
+            <span className="font-mono tabular-nums">
+              {expiringOrExpiredDocs.length}
+            </span>{' '}
+            requerem atenção
           </p>
         </button>
 
@@ -143,7 +168,8 @@ export function DashboardView({
           </p>
           <p className="mt-1 text-xs text-slate-500">
             <span className="font-mono tabular-nums">{compliantCount}</span> de{' '}
-            <span className="font-mono tabular-nums">{checklist.length}</span> itens atendidos
+            <span className="font-mono tabular-nums">{checklist.length}</span>{' '}
+            itens atendidos
           </p>
         </button>
       </div>
@@ -153,12 +179,12 @@ export function DashboardView({
         <section className="rounded-xl border border-slate-200 bg-white">
           <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
             <h2 className="text-sm font-semibold text-slate-900">
-              Agenda de Manutenções e Calibrações
+              Agenda de Manutenções e Calibrações ({maintenances.length})
             </h2>
             <button
               type="button"
               onClick={() => onNavigate('manutencoes')}
-              className="text-xs font-medium text-teal-700 hover:text-teal-800 whitespace-nowrap"
+              className="text-xs font-medium text-teal-700 hover:text-teal-800 whitespace-nowrap no-print"
             >
               Ver todas
             </button>
@@ -169,7 +195,7 @@ export function DashboardView({
             </div>
           ) : (
             <div className="divide-y divide-slate-100">
-              {maintenances.slice(0, 4).map((m) => {
+              {maintenances.map((m) => {
                 const badge = getMaintBadge(m.nextDueDate, m.completedAt);
                 const eq = equipment.find((e) => e.id === m.equipmentId);
                 return (
@@ -183,9 +209,11 @@ export function DashboardView({
                       </p>
                       <p className="mt-0.5 text-xs text-slate-500">
                         {m.type}
-                        {eq ? ` · ${eq.name}` : ''}
+                        {eq ? ` · Equip.: ${eq.name} (${eq.location})` : ''}
                         {' · '}
-                        <span className="font-mono tabular-nums">{m.nextDueDate}</span>
+                        <span className="font-mono tabular-nums">
+                          {m.nextDueDate}
+                        </span>
                       </p>
                     </div>
                     <span
@@ -208,7 +236,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => onNavigate('documentos')}
-              className="text-xs font-medium text-teal-700 hover:text-teal-800 whitespace-nowrap"
+              className="text-xs font-medium text-teal-700 hover:text-teal-800 whitespace-nowrap no-print"
             >
               Gerenciar GED
             </button>
@@ -219,7 +247,7 @@ export function DashboardView({
             </div>
           ) : (
             <div className="divide-y divide-slate-100">
-              {documents.slice(0, 3).map((d) => {
+              {documents.map((d) => {
                 const st = getDocStatus(d.expiresAt);
                 return (
                   <div
@@ -235,7 +263,9 @@ export function DashboardView({
                         {d.expiresAt ? (
                           <>
                             {' · '}Validade{' '}
-                            <span className="font-mono tabular-nums">{d.expiresAt}</span>
+                            <span className="font-mono tabular-nums">
+                              {d.expiresAt}
+                            </span>
                           </>
                         ) : null}
                       </p>
@@ -248,7 +278,7 @@ export function DashboardView({
                   </div>
                 );
               })}
-              {risks.slice(0, 2).map((r) => {
+              {risks.map((r) => {
                 const meta = getRiskMeta(r.prob, r.imp);
                 return (
                   <div
@@ -279,83 +309,237 @@ export function DashboardView({
         </section>
       </div>
 
-      {/* Regulatory Disclaimers */}
-      <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 px-5 py-4 text-xs leading-relaxed text-amber-950 space-y-1.5">
+      {/* Linked Equipment Overview for Print Report */}
+      {equipment.length > 0 && (
+        <section className="hidden print:block rounded-xl border border-slate-200 bg-white">
+          <div className="border-b border-slate-200 px-5 py-3">
+            <h2 className="text-sm font-semibold text-slate-900">
+              Equipamentos Vinculados ({equipment.length})
+            </h2>
+          </div>
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+              <tr>
+                <th className="px-4 py-2 font-semibold">Equipamento</th>
+                <th className="px-4 py-2 font-semibold">Categoria</th>
+                <th className="px-4 py-2 font-semibold">Localização</th>
+                <th className="px-4 py-2 font-semibold">ANVISA</th>
+                <th className="px-4 py-2 font-semibold">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {equipment.map((eq) => (
+                <tr key={eq.id}>
+                  <td className="px-4 py-2 font-medium text-slate-900">{eq.name}</td>
+                  <td className="px-4 py-2 text-slate-600">{eq.category}</td>
+                  <td className="px-4 py-2 text-slate-600">{eq.location}</td>
+                  <td className="px-4 py-2 font-mono tabular-nums text-slate-600">
+                    {eq.anvisa || '—'}
+                  </td>
+                  <td className="px-4 py-2 font-semibold text-slate-800">{eq.status}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
+
+      <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 px-5 py-4 text-xs leading-relaxed text-amber-950 space-y-1.5 no-print">
         <p>{DISCLAIMERS.resp}</p>
         <p className="text-amber-900/90">{DISCLAIMERS.noGov}</p>
       </div>
+
+      <PrintReportFooter />
     </div>
   );
 }
 
 interface ClientsViewProps {
   clients: ClientEstablishment[];
-  activeClientId: string;
+  activeClient: ClientEstablishment;
+  allEquipment: Equipment[];
+  allMaintenances: MaintenanceItem[];
+  allDocuments: GedDocument[];
+  allTrainings: TrainingRecord[];
+  allRisks: RiskItem[];
   onSelectClient: (id: string) => void;
   onAddClient: (client: Omit<ClientEstablishment, 'id'>) => void;
+  onUpdateClient: (client: ClientEstablishment) => void;
+  onBackToMenu: () => void;
 }
+
+const EMPTY_CLIENT_FORM = {
+  tradeName: '',
+  legalName: '',
+  cnpj: '',
+  stateRegistration: '',
+  technicalResponsible: '',
+  phone: '',
+  email: '',
+  address: '',
+};
 
 export function ClientsView({
   clients,
-  activeClientId,
+  activeClient,
+  allEquipment,
+  allMaintenances,
+  allDocuments,
+  allTrainings,
+  allRisks,
   onSelectClient,
   onAddClient,
+  onUpdateClient,
+  onBackToMenu,
 }: ClientsViewProps) {
-  const [tradeName, setTradeName] = useState('');
-  const [cnpj, setCnpj] = useState('');
-  const [address, setAddress] = useState('');
+  const [form, setForm] = useState(EMPTY_CLIENT_FORM);
+  const [editingId, setEditingId] = useState<string | null>(null);
+
+  function startEdit(client: ClientEstablishment) {
+    setEditingId(client.id);
+    setForm({
+      tradeName: client.tradeName,
+      legalName: client.legalName,
+      cnpj: client.cnpj,
+      stateRegistration: client.stateRegistration,
+      technicalResponsible: client.technicalResponsible,
+      phone: client.phone,
+      email: client.email,
+      address: client.address,
+    });
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setForm(EMPTY_CLIENT_FORM);
+  }
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!tradeName.trim() || !cnpj.trim() || !address.trim()) return;
-    onAddClient({
-      tradeName: tradeName.trim(),
-      cnpj: cnpj.trim(),
-      address: address.trim(),
-    });
-    setTradeName('');
-    setCnpj('');
-    setAddress('');
+    if (!form.tradeName.trim() || !form.cnpj.trim() || !form.address.trim()) {
+      return;
+    }
+
+    const payload = {
+      tradeName: form.tradeName.trim(),
+      legalName: form.legalName.trim() || form.tradeName.trim(),
+      cnpj: form.cnpj.trim(),
+      stateRegistration: form.stateRegistration.trim(),
+      technicalResponsible: form.technicalResponsible.trim(),
+      phone: form.phone.trim(),
+      email: form.email.trim(),
+      address: form.address.trim(),
+    };
+
+    if (editingId) {
+      onUpdateClient({ id: editingId, ...payload });
+      setEditingId(null);
+    } else {
+      onAddClient(payload);
+    }
+    setForm(EMPTY_CLIENT_FORM);
   }
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-slate-200 pb-4">
+      <ScreenToolbar
+        onBackToMenu={onBackToMenu}
+        onPrint={() => window.print()}
+        printLabel="Imprimir Cadastro / PDF"
+      />
+
+      <PrintReportHeader
+        reportTitle="Relatório de Estabelecimentos e Dados Cadastrais"
+        activeClient={activeClient}
+        subtitle="Lista completa de unidades cadastradas e respectivos quantitativos vinculados"
+      />
+
+      <div className="border-b border-slate-200 pb-4 no-print">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Estabelecimentos e Clientes
+          Estabelecimentos e Dados Cadastrais
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Gerencie clínicas e consultórios com isolamento por estabelecimento ativo.
+          Cadastre ou edite Razão Social, CNPJ, alvará, responsável técnico, contatos e endereço de cada unidade.
         </p>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-xl border border-slate-200 bg-white p-5 space-y-4"
+        className="rounded-xl border border-slate-200 bg-white p-5 space-y-4 no-print"
       >
-        <h2 className="text-sm font-semibold text-slate-900">
-          Cadastrar novo estabelecimento
-        </h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-sm font-semibold text-slate-900">
+            {editingId
+              ? 'Editar dados cadastrais do estabelecimento'
+              : 'Cadastrar novo estabelecimento'}
+          </h2>
+          {editingId && (
+            <button
+              type="button"
+              onClick={cancelEdit}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Cancelar edição</span>
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <input
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+            placeholder="Nome fantasia / Unidade *"
+            value={form.tradeName}
+            onChange={(e) => setForm({ ...form, tradeName: e.target.value })}
+            required
+          />
           <input
             className="lg:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
-            placeholder="Nome fantasia / Razão social *"
-            value={tradeName}
-            onChange={(e) => setTradeName(e.target.value)}
-            required
+            placeholder="Razão Social completa"
+            value={form.legalName}
+            onChange={(e) => setForm({ ...form, legalName: e.target.value })}
           />
           <input
             className="rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
             placeholder="CNPJ *"
-            value={cnpj}
-            onChange={(e) => setCnpj(e.target.value)}
+            value={form.cnpj}
+            onChange={(e) => setForm({ ...form, cnpj: e.target.value })}
             required
           />
           <input
             className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+            placeholder="Registro / Alvará / IE"
+            value={form.stateRegistration}
+            onChange={(e) =>
+              setForm({ ...form, stateRegistration: e.target.value })
+            }
+          />
+          <input
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+            placeholder="Responsável Técnico / Gestor"
+            value={form.technicalResponsible}
+            onChange={(e) =>
+              setForm({ ...form, technicalResponsible: e.target.value })
+            }
+          />
+          <input
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+            placeholder="Telefone"
+            value={form.phone}
+            onChange={(e) => setForm({ ...form, phone: e.target.value })}
+          />
+          <input
+            type="email"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+            placeholder="E-mail"
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+          />
+          <input
+            className="sm:col-span-2 lg:col-span-3 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
             placeholder="Endereço completo *"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
+            value={form.address}
+            onChange={(e) => setForm({ ...form, address: e.target.value })}
             required
           />
           <button
@@ -363,51 +547,152 @@ export function ClientsView({
             className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800 whitespace-nowrap"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
-            <span>Adicionar</span>
+            <span>{editingId ? 'Salvar alterações' : 'Adicionar'}</span>
           </button>
         </div>
       </form>
 
-      <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200">
+      {/* Screen list */}
+      <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200 print:hidden">
         {clients.map((c) => {
-          const isActive = activeClientId === c.id;
+          const isActive = activeClient.id === c.id;
+          const eqCount = allEquipment.filter((e) => e.clientId === c.id).length;
+          const maintCount = allMaintenances.filter(
+            (m) => m.clientId === c.id
+          ).length;
+          const docCount = allDocuments.filter((d) => d.clientId === c.id).length;
+          const trainCount = allTrainings.filter((t) => t.clientId === c.id).length;
+          const riskCount = allRisks.filter((r) => r.clientId === c.id).length;
+
           return (
             <div
               key={c.id}
-              className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"
+              className="flex flex-wrap items-start justify-between gap-4 px-5 py-4"
             >
-              <div className="flex items-start gap-3">
+              <div className="flex items-start gap-3 min-w-0">
                 <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
                   <Building2 className="h-4 w-4" aria-hidden="true" />
                 </div>
-                <div>
+                <div className="space-y-1 min-w-0">
                   <p className="text-sm font-semibold text-slate-900">
                     {c.tradeName}
                   </p>
-                  <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                  <p className="text-xs text-slate-700">{c.legalName}</p>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
                     <span className="font-mono tabular-nums">{c.cnpj}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{c.address}</span>
+                    {c.stateRegistration ? (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>{c.stateRegistration}</span>
+                      </>
+                    ) : null}
+                    {c.technicalResponsible ? (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>Resp.: {c.technicalResponsible}</span>
+                      </>
+                    ) : null}
                   </div>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                    <span>{c.address}</span>
+                    {c.phone ? (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono tabular-nums">{c.phone}</span>
+                      </>
+                    ) : null}
+                    {c.email ? (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>{c.email}</span>
+                      </>
+                    ) : null}
+                  </div>
+                  <p className="pt-1 font-mono text-[11px] tabular-nums text-teal-800">
+                    Vínculos: {eqCount} equip. · {maintCount} manut. · {docCount}{' '}
+                    docs · {trainCount} trein. · {riskCount} riscos
+                  </p>
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => onSelectClient(c.id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                  isActive
-                    ? 'bg-teal-700 text-white'
-                    : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-                }`}
-              >
-                {isActive && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
-                <span>{isActive ? 'Estabelecimento Ativo' : 'Selecionar'}</span>
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => startEdit(c)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+                >
+                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Editar</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSelectClient(c.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap ${
+                    isActive
+                      ? 'bg-teal-700 text-white'
+                      : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  {isActive && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+                  <span>{isActive ? 'Unidade Ativa' : 'Selecionar'}</span>
+                </button>
+              </div>
             </div>
           );
         })}
       </div>
+
+      {/* Print Table */}
+      <div className="hidden print:block rounded-xl border border-slate-200 bg-white">
+        <table className="w-full text-left text-xs">
+          <thead className="border-b border-slate-300 bg-slate-50 text-slate-700">
+            <tr>
+              <th className="px-3 py-2 font-semibold">Unidade / Razão Social</th>
+              <th className="px-3 py-2 font-semibold">CNPJ / Registro</th>
+              <th className="px-3 py-2 font-semibold">Resp. Técnico & Contato</th>
+              <th className="px-3 py-2 font-semibold">Endereço</th>
+              <th className="px-3 py-2 font-semibold text-right">Vínculos</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-200">
+            {clients.map((c) => {
+              const eqCount = allEquipment.filter((e) => e.clientId === c.id).length;
+              const maintCount = allMaintenances.filter(
+                (m) => m.clientId === c.id
+              ).length;
+              const docCount = allDocuments.filter((d) => d.clientId === c.id).length;
+              return (
+                <tr key={c.id}>
+                  <td className="px-3 py-2.5 align-top">
+                    <p className="font-semibold text-slate-900">{c.tradeName}</p>
+                    <p className="text-[11px] text-slate-600">{c.legalName}</p>
+                  </td>
+                  <td className="px-3 py-2.5 align-top">
+                    <p className="font-mono tabular-nums text-slate-900">{c.cnpj}</p>
+                    <p className="text-[11px] text-slate-600">
+                      {c.stateRegistration || '—'}
+                    </p>
+                  </td>
+                  <td className="px-3 py-2.5 align-top">
+                    <p className="text-slate-900">{c.technicalResponsible || '—'}</p>
+                    <p className="text-[11px] text-slate-600">
+                      {c.phone || '—'} {c.email ? `· ${c.email}` : ''}
+                    </p>
+                  </td>
+                  <td className="px-3 py-2.5 align-top text-slate-700">
+                    {c.address}
+                  </td>
+                  <td className="px-3 py-2.5 align-top text-right font-mono tabular-nums text-slate-800">
+                    {eqCount} eq · {maintCount} man · {docCount} doc
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <PrintReportFooter />
     </div>
   );
 }

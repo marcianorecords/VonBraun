@@ -1,27 +1,43 @@
 import { useState, type FormEvent } from 'react';
 import { CheckCircle2, MapPin, Plus, Search } from 'lucide-react';
 import type {
+  ClientEstablishment,
   Equipment,
   GedDocument,
   MaintenanceItem,
 } from '../types/domain';
 import { getDocStatus, getMaintBadge } from '../utils/compliance';
+import {
+  PrintReportFooter,
+  PrintReportHeader,
+  ScreenToolbar,
+} from './PrintReportShell';
 
 interface EquipmentViewProps {
+  activeClient: ClientEstablishment;
   equipment: Equipment[];
+  maintenances: MaintenanceItem[];
   onAddEquipment: (data: {
     name: string;
     category: string;
     location: string;
     anvisa: string;
   }) => void;
-  onMoveEquipment: (id: string, newLocation: string, status: Equipment['status']) => void;
+  onMoveEquipment: (
+    id: string,
+    newLocation: string,
+    status: Equipment['status']
+  ) => void;
+  onBackToMenu: () => void;
 }
 
 export function EquipmentView({
+  activeClient,
   equipment,
+  maintenances,
   onAddEquipment,
   onMoveEquipment,
+  onBackToMenu,
 }: EquipmentViewProps) {
   const [eqForm, setEqForm] = useState({
     name: '',
@@ -61,13 +77,25 @@ export function EquipmentView({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4">
+      <ScreenToolbar
+        onBackToMenu={onBackToMenu}
+        onPrint={() => window.print()}
+        printLabel="Imprimir Inventário / PDF"
+      />
+
+      <PrintReportHeader
+        reportTitle="Relatório de Equipamentos e Dados Vinculados"
+        activeClient={activeClient}
+        subtitle="Inventário tecnológico, manutenções vinculadas e histórico de rastreabilidade"
+      />
+
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4 no-print">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Equipamentos e Rastreabilidade
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Inventário tecnológico, registro ANVISA e histórico de movimentações internas.
+            Inventário tecnológico, registro ANVISA, manutenções vinculadas e histórico de movimentações.
           </p>
         </div>
         <div className="relative w-full sm:w-64">
@@ -86,7 +114,7 @@ export function EquipmentView({
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-xl border border-slate-200 bg-white p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"
+        className="rounded-xl border border-slate-200 bg-white p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 no-print"
       >
         <input
           className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
@@ -137,6 +165,10 @@ export function EquipmentView({
         <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200">
           {filtered.map((eq) => {
             const isEditing = editingId === eq.id;
+            const linkedMaint = maintenances.filter(
+              (m) => m.equipmentId === eq.id
+            );
+
             return (
               <div key={eq.id} className="p-5 space-y-3">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -169,7 +201,9 @@ export function EquipmentView({
                           <span aria-hidden="true">·</span>
                           <span>
                             Reg. ANVISA{' '}
-                            <span className="font-mono tabular-nums">{eq.anvisa}</span>
+                            <span className="font-mono tabular-nums">
+                              {eq.anvisa}
+                            </span>
                           </span>
                         </>
                       ) : null}
@@ -187,7 +221,7 @@ export function EquipmentView({
                         setMoveStatus(eq.status);
                       }
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 no-print"
                   >
                     <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{isEditing ? 'Cancelar' : 'Movimentar / Status'}</span>
@@ -195,7 +229,7 @@ export function EquipmentView({
                 </div>
 
                 {isEditing && (
-                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 no-print">
                     <input
                       className="flex-1 min-w-[200px] rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-900"
                       value={moveLocation}
@@ -227,29 +261,69 @@ export function EquipmentView({
                   </div>
                 )}
 
-                <div className="pt-2 border-t border-slate-100 text-xs text-slate-600 space-y-1">
-                  <p className="font-medium text-slate-700">
-                    Histórico de rastreabilidade:
-                  </p>
-                  {eq.history.map((h, idx) => (
-                    <p key={`${eq.id}-hist-${idx}`} className="flex items-baseline gap-2">
-                      <span className="font-mono tabular-nums text-slate-500 shrink-0">
-                        {h.date}
-                      </span>
-                      <span>{h.text}</span>
+                <div className="pt-2 border-t border-slate-100 grid grid-cols-1 gap-3 md:grid-cols-2 text-xs text-slate-600">
+                  <div className="space-y-1">
+                    <p className="font-medium text-slate-700">
+                      Histórico de rastreabilidade:
                     </p>
-                  ))}
+                    {eq.history.map((h, idx) => (
+                      <p
+                        key={`${eq.id}-hist-${idx}`}
+                        className="flex items-baseline gap-2"
+                      >
+                        <span className="font-mono tabular-nums text-slate-500 shrink-0">
+                          {h.date}
+                        </span>
+                        <span>{h.text}</span>
+                      </p>
+                    ))}
+                  </div>
+
+                  <div className="space-y-1">
+                    <p className="font-medium text-slate-700">
+                      Manutenções vinculadas ({linkedMaint.length}):
+                    </p>
+                    {linkedMaint.length === 0 ? (
+                      <p className="text-slate-400">
+                        Nenhuma manutenção vinculada a este equipamento.
+                      </p>
+                    ) : (
+                      linkedMaint.map((m) => {
+                        const b = getMaintBadge(m.nextDueDate, m.completedAt);
+                        return (
+                          <p
+                            key={m.id}
+                            className="flex items-baseline justify-between gap-2"
+                          >
+                            <span>
+                              {m.type}: {m.title} (
+                              <span className="font-mono tabular-nums">
+                                {m.nextDueDate}
+                              </span>
+                              )
+                            </span>
+                            <span className={`font-semibold shrink-0 ${b.textClass}`}>
+                              {b.text}
+                            </span>
+                          </p>
+                        );
+                      })
+                    )}
+                  </div>
                 </div>
               </div>
             );
           })}
         </div>
       )}
+
+      <PrintReportFooter />
     </div>
   );
 }
 
 interface MaintenancesViewProps {
+  activeClient: ClientEstablishment;
   equipment: Equipment[];
   maintenances: MaintenanceItem[];
   onAddMaintenance: (data: {
@@ -259,13 +333,16 @@ interface MaintenancesViewProps {
     nextDueDate: string;
   }) => void;
   onCompleteMaintenance: (id: string) => void;
+  onBackToMenu: () => void;
 }
 
 export function MaintenancesView({
+  activeClient,
   equipment,
   maintenances,
   onAddMaintenance,
   onCompleteMaintenance,
+  onBackToMenu,
 }: MaintenancesViewProps) {
   const [mForm, setMForm] = useState<{
     equipmentId: string;
@@ -278,12 +355,15 @@ export function MaintenancesView({
     title: '',
     nextDueDate: '',
   });
-  const [statusFilter, setStatusFilter] = useState<'ALL' | 'OVERDUE' | 'PENDING'>('ALL');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'OVERDUE' | 'PENDING'>(
+    'ALL'
+  );
 
-  const effectiveEquipmentId =
-    equipment.some((eq) => eq.id === mForm.equipmentId)
-      ? mForm.equipmentId
-      : equipment[0]?.id || '';
+  const effectiveEquipmentId = equipment.some(
+    (eq) => eq.id === mForm.equipmentId
+  )
+    ? mForm.equipmentId
+    : equipment[0]?.id || '';
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -306,13 +386,25 @@ export function MaintenancesView({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4">
+      <ScreenToolbar
+        onBackToMenu={onBackToMenu}
+        onPrint={() => window.print()}
+        printLabel="Imprimir Agenda / PDF"
+      />
+
+      <PrintReportHeader
+        reportTitle="Relatório de Manutenções e Calibrações"
+        activeClient={activeClient}
+        subtitle="Atividades preventivas, corretivas e metrológicas com equipamentos vinculados"
+      />
+
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4 no-print">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Manutenções e Calibrações
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Controle preventivo, corretivo e metrológico do parque de equipamentos.
+            Controle preventivo, corretivo e metrológico vinculado ao parque de equipamentos.
           </p>
         </div>
 
@@ -325,7 +417,9 @@ export function MaintenancesView({
             <button
               key={key}
               type="button"
-              onClick={() => setStatusFilter(key as 'ALL' | 'OVERDUE' | 'PENDING')}
+              onClick={() =>
+                setStatusFilter(key as 'ALL' | 'OVERDUE' | 'PENDING')
+              }
               className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 statusFilter === key
                   ? 'bg-white text-slate-900 shadow-xs'
@@ -340,7 +434,7 @@ export function MaintenancesView({
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-xl border border-slate-200 bg-white p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"
+        className="rounded-xl border border-slate-200 bg-white p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 no-print"
       >
         <select
           className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-teal-700"
@@ -407,62 +501,123 @@ export function MaintenancesView({
           </p>
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200">
-          {visibleMaint.map((m) => {
-            const b = getMaintBadge(m.nextDueDate, m.completedAt);
-            const eq = equipment.find((e) => e.id === m.equipmentId);
-            return (
-              <div
-                key={m.id}
-                className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"
-              >
-                <div>
-                  <p className="text-sm font-semibold text-slate-900">
-                    {m.title}
-                  </p>
-                  <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                    <span>{m.type}</span>
-                    {eq ? (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span>{eq.name}</span>
-                      </>
-                    ) : null}
-                    <span aria-hidden="true">·</span>
-                    <span>
-                      Vencimento:{' '}
-                      <span className="font-mono tabular-nums">{m.nextDueDate}</span>
+        <>
+          <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200 print:hidden">
+            {visibleMaint.map((m) => {
+              const b = getMaintBadge(m.nextDueDate, m.completedAt);
+              const eq = equipment.find((e) => e.id === m.equipmentId);
+              return (
+                <div
+                  key={m.id}
+                  className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">
+                      {m.title}
+                    </p>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                      <span>{m.type}</span>
+                      {eq ? (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span>
+                            {eq.name} ({eq.location})
+                          </span>
+                          {eq.anvisa ? (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-mono tabular-nums">
+                                ANVISA {eq.anvisa}
+                              </span>
+                            </>
+                          ) : null}
+                        </>
+                      ) : null}
+                      <span aria-hidden="true">·</span>
+                      <span>
+                        Vencimento:{' '}
+                        <span className="font-mono tabular-nums">
+                          {m.nextDueDate}
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <span
+                      className={`text-xs font-semibold whitespace-nowrap ${b.textClass}`}
+                    >
+                      {b.text}
                     </span>
+                    {!m.completedAt && (
+                      <button
+                        type="button"
+                        onClick={() => onCompleteMaintenance(m.id)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
+                      >
+                        <CheckCircle2
+                          className="h-3.5 w-3.5 text-teal-700"
+                          aria-hidden="true"
+                        />
+                        <span>Concluir</span>
+                      </button>
+                    )}
                   </div>
                 </div>
+              );
+            })}
+          </div>
 
-                <div className="flex items-center gap-4">
-                  <span
-                    className={`text-xs font-semibold whitespace-nowrap ${b.textClass}`}
-                  >
-                    {b.text}
-                  </span>
-                  {!m.completedAt && (
-                    <button
-                      type="button"
-                      onClick={() => onCompleteMaintenance(m.id)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0"
-                    >
-                      <CheckCircle2 className="h-3.5 w-3.5 text-teal-700" aria-hidden="true" />
-                      <span>Concluir</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+          <div className="hidden print:block rounded-xl border border-slate-200 bg-white">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-slate-300 bg-slate-50 text-slate-700">
+                <tr>
+                  <th className="px-3 py-2 font-semibold">Atividade</th>
+                  <th className="px-3 py-2 font-semibold">Tipo</th>
+                  <th className="px-3 py-2 font-semibold">Equipamento Vinculado</th>
+                  <th className="px-3 py-2 font-semibold">Setor / ANVISA</th>
+                  <th className="px-3 py-2 font-semibold">Vencimento</th>
+                  <th className="px-3 py-2 font-semibold">Situação</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {visibleMaint.map((m) => {
+                  const b = getMaintBadge(m.nextDueDate, m.completedAt);
+                  const eq = equipment.find((e) => e.id === m.equipmentId);
+                  return (
+                    <tr key={m.id}>
+                      <td className="px-3 py-2 font-medium text-slate-900">
+                        {m.title}
+                      </td>
+                      <td className="px-3 py-2 text-slate-700">{m.type}</td>
+                      <td className="px-3 py-2 text-slate-800">
+                        {eq ? eq.name : '—'}
+                      </td>
+                      <td className="px-3 py-2 text-slate-600">
+                        {eq ? `${eq.location} · ${eq.anvisa || '—'}` : '—'}
+                      </td>
+                      <td className="px-3 py-2 font-mono tabular-nums text-slate-700">
+                        {m.nextDueDate}
+                      </td>
+                      <td className={`px-3 py-2 font-semibold ${b.textClass}`}>
+                        {b.text}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
+
+      <PrintReportFooter />
     </div>
   );
 }
 
 interface DocumentsViewProps {
+  activeClient: ClientEstablishment;
   documents: GedDocument[];
   onAddDocument: (data: {
     category: GedDocument['category'];
@@ -470,9 +625,15 @@ interface DocumentsViewProps {
     expiresAt: string;
     fileRef: string;
   }) => void;
+  onBackToMenu: () => void;
 }
 
-export function DocumentsView({ documents, onAddDocument }: DocumentsViewProps) {
+export function DocumentsView({
+  activeClient,
+  documents,
+  onAddDocument,
+  onBackToMenu,
+}: DocumentsViewProps) {
   const [dForm, setDForm] = useState<{
     category: GedDocument['category'];
     title: string;
@@ -484,7 +645,9 @@ export function DocumentsView({ documents, onAddDocument }: DocumentsViewProps) 
     expiresAt: '',
     fileRef: '',
   });
-  const [docFilter, setDocFilter] = useState<'ALL' | 'EXPIRED' | 'EXPIRING_SOON'>('ALL');
+  const [docFilter, setDocFilter] = useState<
+    'ALL' | 'EXPIRED' | 'EXPIRING_SOON'
+  >('ALL');
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -508,7 +671,19 @@ export function DocumentsView({ documents, onAddDocument }: DocumentsViewProps) 
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4">
+      <ScreenToolbar
+        onBackToMenu={onBackToMenu}
+        onPrint={() => window.print()}
+        printLabel="Imprimir Lista GED / PDF"
+      />
+
+      <PrintReportHeader
+        reportTitle="Relatório de Documentos (GED) e Validades"
+        activeClient={activeClient}
+        subtitle="Certificados, manuais, POPs, planos e laudos vinculados à unidade"
+      />
+
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4 no-print">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Documentos (GED) e Validades
@@ -544,7 +719,7 @@ export function DocumentsView({ documents, onAddDocument }: DocumentsViewProps) 
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-xl border border-slate-200 bg-white p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"
+        className="rounded-xl border border-slate-200 bg-white p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 no-print"
       >
         <select
           className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-teal-700"
@@ -603,44 +778,86 @@ export function DocumentsView({ documents, onAddDocument }: DocumentsViewProps) 
           </p>
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200">
-          {visibleDocs.map((d) => {
-            const st = getDocStatus(d.expiresAt);
-            return (
-              <div
-                key={d.id}
-                className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"
-              >
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-slate-900">
-                    {d.title}
-                  </p>
-                  <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                    <span>{d.category}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-mono">{d.fileRef}</span>
-                    {d.expiresAt ? (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span>
-                          Validade:{' '}
-                          <span className="font-mono tabular-nums">{d.expiresAt}</span>
-                        </span>
-                      </>
-                    ) : null}
-                  </div>
-                </div>
-
-                <span
-                  className={`text-xs font-semibold whitespace-nowrap shrink-0 ${st.textClass}`}
+        <>
+          <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200 print:hidden">
+            {visibleDocs.map((d) => {
+              const st = getDocStatus(d.expiresAt);
+              return (
+                <div
+                  key={d.id}
+                  className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"
                 >
-                  {st.label}
-                </span>
-              </div>
-            );
-          })}
-        </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-900">
+                      {d.title}
+                    </p>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                      <span>{d.category}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono">{d.fileRef}</span>
+                      {d.expiresAt ? (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span>
+                            Validade:{' '}
+                            <span className="font-mono tabular-nums">
+                              {d.expiresAt}
+                            </span>
+                          </span>
+                        </>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <span
+                    className={`text-xs font-semibold whitespace-nowrap shrink-0 ${st.textClass}`}
+                  >
+                    {st.label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="hidden print:block rounded-xl border border-slate-200 bg-white">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-slate-300 bg-slate-50 text-slate-700">
+                <tr>
+                  <th className="px-3 py-2 font-semibold">Documento</th>
+                  <th className="px-3 py-2 font-semibold">Categoria</th>
+                  <th className="px-3 py-2 font-semibold">Referência / Arquivo</th>
+                  <th className="px-3 py-2 font-semibold">Validade</th>
+                  <th className="px-3 py-2 font-semibold">Situação</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {visibleDocs.map((d) => {
+                  const st = getDocStatus(d.expiresAt);
+                  return (
+                    <tr key={d.id}>
+                      <td className="px-3 py-2 font-medium text-slate-900">
+                        {d.title}
+                      </td>
+                      <td className="px-3 py-2 text-slate-700">{d.category}</td>
+                      <td className="px-3 py-2 font-mono text-slate-600">
+                        {d.fileRef}
+                      </td>
+                      <td className="px-3 py-2 font-mono tabular-nums text-slate-700">
+                        {d.expiresAt || 'Sem validade'}
+                      </td>
+                      <td className={`px-3 py-2 font-semibold ${st.textClass}`}>
+                        {st.label}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
+
+      <PrintReportFooter />
     </div>
   );
 }

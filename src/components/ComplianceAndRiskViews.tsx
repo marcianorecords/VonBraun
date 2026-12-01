@@ -4,26 +4,36 @@ import { DISCLAIMERS } from '../data/seed';
 import type {
   ChecklistItem,
   ChecklistStatus,
+  ClientEstablishment,
   OccurrenceRecord,
   RiskItem,
   TrainingRecord,
 } from '../types/domain';
 import { CHECKLIST_STATUS_LABELS, getRiskMeta } from '../utils/compliance';
+import {
+  PrintReportFooter,
+  PrintReportHeader,
+  ScreenToolbar,
+} from './PrintReportShell';
 
 interface ChecklistViewProps {
+  activeClient: ClientEstablishment;
   checklist: ChecklistItem[];
   onUpdateStatus: (id: string, status: ChecklistStatus) => void;
   onAddEvidence: (id: string, evidence: string) => void;
   onSeedDefaultChecklist: () => void;
   onAddChecklistItem: (data: { reg: string; ref: string; title: string }) => void;
+  onBackToMenu: () => void;
 }
 
 export function ChecklistView({
+  activeClient,
   checklist,
   onUpdateStatus,
   onAddEvidence,
   onSeedDefaultChecklist,
   onAddChecklistItem,
+  onBackToMenu,
 }: ChecklistViewProps) {
   const [evText, setEvText] = useState<Record<string, string>>({});
   const [newItem, setNewItem] = useState({
@@ -52,7 +62,19 @@ export function ChecklistView({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4">
+      <ScreenToolbar
+        onBackToMenu={onBackToMenu}
+        onPrint={() => window.print()}
+        printLabel="Imprimir Checklist / PDF"
+      />
+
+      <PrintReportHeader
+        reportTitle="Relatório de Conformidade — Checklist RDC nº 509/2021"
+        activeClient={activeClient}
+        subtitle={`Aderência atual: ${adherence}% (${compliantCount} de ${checklist.length} itens atendidos)`}
+      />
+
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4 no-print">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             Checklist RDC nº 509/2021
@@ -71,7 +93,7 @@ export function ChecklistView({
 
       <form
         onSubmit={handleAddNew}
-        className="rounded-xl border border-slate-200 bg-white p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"
+        className="rounded-xl border border-slate-200 bg-white p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 no-print"
       >
         <select
           className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-teal-700"
@@ -121,135 +143,176 @@ export function ChecklistView({
           <button
             type="button"
             onClick={onSeedDefaultChecklist}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800 no-print"
           >
             Carregar itens padrão RDC nº 509/2021
           </button>
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200">
-          {checklist.map((item) => {
-            const statusOptions: ChecklistStatus[] = [
-              'COMPLIANT',
-              'PARTIAL',
-              'NON_COMPLIANT',
-              'NOT_APPLICABLE',
-            ];
+        <>
+          <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200 print:hidden">
+            {checklist.map((item) => {
+              const statusOptions: ChecklistStatus[] = [
+                'COMPLIANT',
+                'PARTIAL',
+                'NON_COMPLIANT',
+                'NOT_APPLICABLE',
+              ];
 
-            return (
-              <div key={item.id} className="p-5 space-y-3.5">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                  <span
-                    className={`font-semibold ${
-                      item.reg.includes('Exigência')
-                        ? 'text-red-700'
-                        : item.reg.includes('Boa prática')
-                          ? 'text-amber-700'
-                          : 'text-sky-700'
-                    }`}
-                  >
-                    {item.reg}
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span>{item.ref}</span>
-                </div>
+              return (
+                <div key={item.id} className="p-5 space-y-3.5">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                    <span
+                      className={`font-semibold ${
+                        item.reg.includes('Exigência')
+                          ? 'text-red-700'
+                          : item.reg.includes('Boa prática')
+                            ? 'text-amber-700'
+                            : 'text-sky-700'
+                      }`}
+                    >
+                      {item.reg}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>{item.ref}</span>
+                  </div>
 
-                <p className="text-sm font-semibold text-slate-900">
-                  {item.title}
-                </p>
+                  <p className="text-sm font-semibold text-slate-900">
+                    {item.title}
+                  </p>
 
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {statusOptions.map((code) => {
-                    const active = item.status === code;
-                    return (
-                      <button
-                        key={code}
-                        type="button"
-                        onClick={() => onUpdateStatus(item.id, code)}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
-                          active
-                            ? 'border-teal-700 bg-teal-700 text-white'
-                            : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
-                        }`}
-                      >
-                        {CHECKLIST_STATUS_LABELS[code]}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="pt-3 border-t border-slate-100 space-y-2">
-                  {item.evidences.length > 0 && (
-                    <ul className="space-y-1">
-                      {item.evidences.map((ev, idx) => (
-                        <li
-                          key={`${item.id}-ev-${idx}`}
-                          className="flex items-center gap-2 text-xs text-slate-700"
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {statusOptions.map((code) => {
+                      const active = item.status === code;
+                      return (
+                        <button
+                          key={code}
+                          type="button"
+                          onClick={() => onUpdateStatus(item.id, code)}
+                          className={`rounded-lg px-3 py-1.5 text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
+                            active
+                              ? 'border-teal-700 bg-teal-700 text-white'
+                              : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                          }`}
                         >
-                          <Paperclip
-                            className="h-3.5 w-3.5 text-slate-400 shrink-0"
-                            aria-hidden="true"
-                          />
-                          <span>{ev}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                          {CHECKLIST_STATUS_LABELS[code]}
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                  <div className="flex flex-wrap gap-2">
-                    <input
-                      className="flex-1 min-w-[220px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
-                      placeholder="Adicionar referência de evidência (POP, certificado, ata)..."
-                      value={evText[item.id] || ''}
-                      onChange={(e) =>
-                        setEvText((prev) => ({
-                          ...prev,
-                          [item.id]: e.target.value,
-                        }))
-                      }
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
+                  <div className="pt-3 border-t border-slate-100 space-y-2">
+                    {item.evidences.length > 0 && (
+                      <ul className="space-y-1">
+                        {item.evidences.map((ev, idx) => (
+                          <li
+                            key={`${item.id}-ev-${idx}`}
+                            className="flex items-center gap-2 text-xs text-slate-700"
+                          >
+                            <Paperclip
+                              className="h-3.5 w-3.5 text-slate-400 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>{ev}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    <div className="flex flex-wrap gap-2">
+                      <input
+                        className="flex-1 min-w-[220px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+                        placeholder="Adicionar referência de evidência (POP, certificado, ata)..."
+                        value={evText[item.id] || ''}
+                        onChange={(e) =>
+                          setEvText((prev) => ({
+                            ...prev,
+                            [item.id]: e.target.value,
+                          }))
+                        }
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            const val = (evText[item.id] || '').trim();
+                            if (!val) return;
+                            onAddEvidence(item.id, val);
+                            setEvText((prev) => ({ ...prev, [item.id]: '' }));
+                          }
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
                           const val = (evText[item.id] || '').trim();
                           if (!val) return;
                           onAddEvidence(item.id, val);
                           setEvText((prev) => ({ ...prev, [item.id]: '' }));
-                        }
-                      }}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const val = (evText[item.id] || '').trim();
-                        if (!val) return;
-                        onAddEvidence(item.id, val);
-                        setEvText((prev) => ({ ...prev, [item.id]: '' }));
-                      }}
-                      className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800 whitespace-nowrap"
-                    >
-                      Anexar evidência
-                    </button>
+                        }}
+                        className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800 whitespace-nowrap"
+                      >
+                        Anexar evidência
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+
+          <div className="hidden print:block rounded-xl border border-slate-200 bg-white">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-slate-300 bg-slate-50 text-slate-700">
+                <tr>
+                  <th className="px-3 py-2 font-semibold">Requisito / Verificação</th>
+                  <th className="px-3 py-2 font-semibold">Classificação / Ref.</th>
+                  <th className="px-3 py-2 font-semibold">Situação</th>
+                  <th className="px-3 py-2 font-semibold">Evidências Vinculadas</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {checklist.map((item) => (
+                  <tr key={item.id}>
+                    <td className="px-3 py-2 font-medium text-slate-900">
+                      {item.title}
+                    </td>
+                    <td className="px-3 py-2 text-slate-600">
+                      {item.reg} · {item.ref}
+                    </td>
+                    <td className="px-3 py-2 font-semibold text-slate-900">
+                      {CHECKLIST_STATUS_LABELS[item.status]}
+                    </td>
+                    <td className="px-3 py-2 text-slate-700">
+                      {item.evidences.length > 0
+                        ? item.evidences.join('; ')
+                        : 'Sem evidências anexadas'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
+
+      <PrintReportFooter />
     </div>
   );
 }
 
 interface TrainingsViewProps {
+  activeClient: ClientEstablishment;
   trainings: TrainingRecord[];
   onAddTraining: (data: Omit<TrainingRecord, 'id' | 'clientId'>) => void;
   onToggleAttendance: (id: string) => void;
+  onBackToMenu: () => void;
 }
 
 export function TrainingsView({
+  activeClient,
   trainings,
   onAddTraining,
   onToggleAttendance,
+  onBackToMenu,
 }: TrainingsViewProps) {
   const [tForm, setTForm] = useState({
     title: '',
@@ -290,7 +353,19 @@ export function TrainingsView({
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-slate-200 pb-4">
+      <ScreenToolbar
+        onBackToMenu={onBackToMenu}
+        onPrint={() => window.print()}
+        printLabel="Imprimir Treinamentos / PDF"
+      />
+
+      <PrintReportHeader
+        reportTitle="Relatório de Treinamentos e Capacitação"
+        activeClient={activeClient}
+        subtitle="Histórico de capacitações, instrutores e presença de colaboradores"
+      />
+
+      <div className="border-b border-slate-200 pb-4 no-print">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           Treinamentos e Capacitação
         </h1>
@@ -301,7 +376,7 @@ export function TrainingsView({
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-xl border border-slate-200 bg-white p-5 space-y-3"
+        className="rounded-xl border border-slate-200 bg-white p-5 space-y-3 no-print"
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <input
@@ -365,58 +440,100 @@ export function TrainingsView({
           Nenhum treinamento registrado para este estabelecimento.
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200">
-          {trainings.map((tr) => (
-            <div
-              key={tr.id}
-              className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"
-            >
-              <div>
-                <p className="text-sm font-semibold text-slate-900">
-                  {tr.title} — {tr.topic}
-                </p>
-                <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                  <span>
-                    Data: <span className="font-mono tabular-nums">{tr.date}</span>
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span>Instrutor: {tr.instructor}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>Colaborador: {tr.participant || '—'}</span>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => onToggleAttendance(tr.id)}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                  tr.attended
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                    : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'
-                }`}
+        <>
+          <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200 print:hidden">
+            {trainings.map((tr) => (
+              <div
+                key={tr.id}
+                className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"
               >
-                {tr.attended ? 'Presente' : 'Pendente'}
-              </button>
-            </div>
-          ))}
-        </div>
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">
+                    {tr.title} — {tr.topic}
+                  </p>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                    <span>
+                      Data:{' '}
+                      <span className="font-mono tabular-nums">{tr.date}</span>
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>Instrutor: {tr.instructor}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>Colaborador: {tr.participant || '—'}</span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onToggleAttendance(tr.id)}
+                  className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                    tr.attended
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                      : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                  }`}
+                >
+                  {tr.attended ? 'Presente' : 'Pendente'}
+                </button>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden print:block rounded-xl border border-slate-200 bg-white">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-slate-300 bg-slate-50 text-slate-700">
+                <tr>
+                  <th className="px-3 py-2 font-semibold">Treinamento / Tema</th>
+                  <th className="px-3 py-2 font-semibold">Data</th>
+                  <th className="px-3 py-2 font-semibold">Instrutor</th>
+                  <th className="px-3 py-2 font-semibold">Colaborador</th>
+                  <th className="px-3 py-2 font-semibold">Situação</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {trainings.map((tr) => (
+                  <tr key={tr.id}>
+                    <td className="px-3 py-2 font-medium text-slate-900">
+                      {tr.title} — {tr.topic}
+                    </td>
+                    <td className="px-3 py-2 font-mono tabular-nums text-slate-700">
+                      {tr.date}
+                    </td>
+                    <td className="px-3 py-2 text-slate-700">{tr.instructor}</td>
+                    <td className="px-3 py-2 text-slate-700">
+                      {tr.participant || '—'}
+                    </td>
+                    <td className="px-3 py-2 font-semibold text-slate-900">
+                      {tr.attended ? 'Presente' : 'Pendente'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
+
+      <PrintReportFooter />
     </div>
   );
 }
 
 interface RisksViewProps {
+  activeClient: ClientEstablishment;
   risks: RiskItem[];
   occurrences: OccurrenceRecord[];
   onAddRisk: (data: Omit<RiskItem, 'id' | 'clientId'>) => void;
   onAddOccurrence: (data: Omit<OccurrenceRecord, 'id' | 'clientId'>) => void;
+  onBackToMenu: () => void;
 }
 
 export function RisksView({
+  activeClient,
   risks,
   occurrences,
   onAddRisk,
   onAddOccurrence,
+  onBackToMenu,
 }: RisksViewProps) {
   const [rForm, setRForm] = useState({
     title: '',
@@ -460,7 +577,19 @@ export function RisksView({
 
   return (
     <div className="space-y-8">
-      <div className="border-b border-slate-200 pb-4">
+      <ScreenToolbar
+        onBackToMenu={onBackToMenu}
+        onPrint={() => window.print()}
+        printLabel="Imprimir Riscos & Ocorrências / PDF"
+      />
+
+      <PrintReportHeader
+        reportTitle="Relatório de Gestão de Riscos e Ocorrências"
+        activeClient={activeClient}
+        subtitle="Matriz Probabilidade × Impacto e registro interno de ocorrências"
+      />
+
+      <div className="border-b border-slate-200 pb-4 no-print">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           Gestão de Riscos e Ocorrências
         </h1>
@@ -477,7 +606,7 @@ export function RisksView({
 
         <form
           onSubmit={handleRiskSubmit}
-          className="rounded-xl border border-slate-200 bg-white p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6"
+          className="rounded-xl border border-slate-200 bg-white p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6 no-print"
         >
           <input
             className="lg:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
@@ -572,7 +701,7 @@ export function RisksView({
 
         <form
           onSubmit={handleOccurrenceSubmit}
-          className="rounded-xl border border-slate-200 bg-white p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"
+          className="rounded-xl border border-slate-200 bg-white p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 no-print"
         >
           <select
             className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-teal-700"
@@ -642,6 +771,8 @@ export function RisksView({
           </div>
         )}
       </section>
+
+      <PrintReportFooter />
     </div>
   );
 }
