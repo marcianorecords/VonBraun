@@ -25,8 +25,8 @@ export class ErrorBoundary extends Component<
     };
   }
 
-  componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error('Erro capturado pelo ErrorBoundary:', error, info);
+  componentDidCatch(): void {
+    // Estado de erro já tratado pela interface de recuperação
   }
 
   handleReset = (): void => {

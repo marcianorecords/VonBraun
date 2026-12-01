@@ -191,6 +191,43 @@ export default function App() {
     };
   }, []);
 
+  useEffect(() => {
+    const isEditableTarget = (target: EventTarget | null): boolean => {
+      if (!(target instanceof HTMLElement)) return false;
+      if (target.isContentEditable) return true;
+      const tag = target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+      return Boolean(
+        target.closest('input, textarea, select, [contenteditable="true"]')
+      );
+    };
+
+    const handleContextMenu = (e: MouseEvent) => {
+      if (isEditableTarget(e.target)) return;
+      e.preventDefault();
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (isEditableTarget(e.target)) return;
+      const key = (e.key || '').toLowerCase();
+      const mod = e.ctrlKey || e.metaKey;
+      const isInspectShortcut =
+        e.key === 'F12' ||
+        (mod && e.shiftKey && (key === 'i' || key === 'j' || key === 'c')) ||
+        (mod && !e.shiftKey && key === 'u');
+      if (isInspectShortcut) {
+        e.preventDefault();
+      }
+    };
+
+    document.addEventListener('contextmenu', handleContextMenu);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('contextmenu', handleContextMenu);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
   const activeClient = useMemo(
     () =>
       dataset.clients.find((c) => c.id === activeClientId) ||
@@ -734,6 +771,7 @@ export default function App() {
               trainings={clientTrain}
               risks={clientRisks}
               checklist={clientCheck}
+              isOnline={isOnline}
               onBackToMenu={() => setTab('menu')}
             />
           )}

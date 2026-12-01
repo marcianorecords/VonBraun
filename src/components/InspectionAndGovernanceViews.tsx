@@ -23,6 +23,11 @@ import {
   getRiskMeta,
 } from '../utils/compliance';
 import {
+  buildScopedAiContext,
+  sanitizePlainText,
+  sanitizePromptInput,
+} from '../utils/sanitize';
+import {
   PrintReportFooter,
   PrintReportHeader,
   ScreenToolbar,
@@ -397,6 +402,7 @@ interface AssistantViewProps {
   trainings: TrainingRecord[];
   risks: RiskItem[];
   checklist: ChecklistItem[];
+  isOnline?: boolean;
   onBackToMenu: () => void;
 }
 
@@ -416,39 +422,127 @@ export function AssistantView({
   trainings,
   risks,
   checklist,
+  isOnline = true,
   onBackToMenu,
 }: AssistantViewProps) {
   const [aiQ, setAiQ] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
   const [historyByClient, setHistoryByClient] = useState<
     Record<string, AiInteraction[]>
   >({});
 
   const history = historyByClient[activeClient.id] || [];
 
-  function handleAsk(promptText?: string) {
-    const q = (promptText ?? aiQ).trim();
-    if (!q) return;
-    const answer = answerClinicQuery(q, {
-      equipment,
-      maintenances,
-      documents,
-      trainings,
-      risks,
-      checklist,
+  async function handleAsk(promptText?: string) {
+    if (isLoading) return;
+    setErrorMsg('');
+
+    const sanitized = sanitizePromptInput(promptText ?? aiQ);
+    if (!sanitized.ok) {
+      setErrorMsg(sanitized.error || 'Pergunta inválida.');
+      return;
+    }
+
+    const q = sanitized.value;
+    const timestamp = new Date().toLocaleTimeString('pt-BR', {
+      hour: '2-digit',
+      minute: '2-digit',
     });
-    const entry: AiInteraction = {
-      q,
-      answer,
-      timestamp: new Date().toLocaleTimeString('pt-BR', {
-        hour: '2-digit',
-        minute: '2-digit',
-      }),
-    };
-    setHistoryByClient((prev) => ({
-      ...prev,
-      [activeClient.id]: [entry, ...(prev[activeClient.id] || [])],
-    }));
-    if (!promptText) setAiQ('');
+
+    if (!isOnline) {
+      const localAnswer = answerClinicQuery(q, {
+        equipment,
+        maintenances,
+        documents,
+        trainings,
+        risks,
+        checklist,
+      });
+      const entry: AiInteraction = {
+        q,
+        answer: `[Modo Offline — Consulta Local]\n${localAnswer}`,
+        timestamp,
+      };
+      setHistoryByClient((prev) => ({
+        ...prev,
+        [activeClient.id]: [entry, ...(prev[activeClient.id] || [])],
+      }));
+      if (!promptText) setAiQ('');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const res = await fetch('/api/gemini', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt: q,
+          clientName: sanitizePlainText(activeClient.tradeName, 160),
+          context: buildScopedAiContext({
+            equipment,
+            maintenances,
+            documents,
+            trainings,
+            risks,
+            checklist,
+          }),
+        }),
+      });
+
+      if (res.status === 404 || res.status === 405) {
+        const localAnswer = answerClinicQuery(q, {
+          equipment,
+          maintenances,
+          documents,
+          trainings,
+          risks,
+          checklist,
+        });
+        const entry: AiInteraction = {
+          q,
+          answer: `[Consulta Local — proxy /api/gemini indisponível neste host estático]\n${localAnswer}`,
+          timestamp,
+        };
+        setHistoryByClient((prev) => ({
+          ...prev,
+          [activeClient.id]: [entry, ...(prev[activeClient.id] || [])],
+        }));
+        if (!promptText) setAiQ('');
+        return;
+      }
+
+      const data = (await res.json().catch(() => ({}))) as {
+        text?: string;
+        error?: string;
+      };
+
+      if (!res.ok || !data.text) {
+        setErrorMsg(
+          data.error ||
+            'Não foi possível obter resposta do servidor de IA no momento.'
+        );
+        return;
+      }
+
+      const entry: AiInteraction = {
+        q,
+        answer: data.text,
+        timestamp,
+      };
+      setHistoryByClient((prev) => ({
+        ...prev,
+        [activeClient.id]: [entry, ...(prev[activeClient.id] || [])],
+      }));
+      if (!promptText) setAiQ('');
+    } catch {
+      setErrorMsg(
+        'Falha de conexão ao consultar o endpoint seguro /api/gemini.'
+      );
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
@@ -478,8 +572,9 @@ export function AssistantView({
           <button
             key={s}
             type="button"
+            disabled={isLoading}
             onClick={() => handleAsk(s)}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-teal-700 hover:text-teal-800"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-teal-700 hover:text-teal-800 disabled:opacity-50"
           >
             {s}
           </button>
@@ -496,17 +591,28 @@ export function AssistantView({
         <input
           className="flex-1 min-w-[240px] rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
           placeholder="Pergunte sobre manutenções, documentos, treinamentos, riscos ou checklist desta unidade..."
+          maxLength={1000}
           value={aiQ}
           onChange={(e) => setAiQ(e.target.value)}
         />
         <button
           type="submit"
-          className="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 whitespace-nowrap"
+          disabled={isLoading}
+          className="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 disabled:opacity-60 whitespace-nowrap"
         >
           <Send className="h-4 w-4" aria-hidden="true" />
-          <span>Consultar</span>
+          <span>{isLoading ? 'Consultando...' : 'Consultar'}</span>
         </button>
       </form>
+
+      {errorMsg && (
+        <div
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800 no-print"
+        >
+          {errorMsg}
+        </div>
+      )}
 
       {history.length === 0 ? (
         <div className="rounded-xl border border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-500">
@@ -562,23 +668,26 @@ export function GovernanceView({
 
   function handleOrgSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!orgForm.role.trim()) return;
+    const role = sanitizePlainText(orgForm.role, 120);
+    if (!role) return;
     onAddOrgNode({
-      role: orgForm.role.trim(),
-      sector: orgForm.sector.trim(),
-      resp: orgForm.resp.trim(),
+      role,
+      sector: sanitizePlainText(orgForm.sector, 100),
+      resp: sanitizePlainText(orgForm.resp, 240),
     });
     setOrgForm({ role: '', sector: '', resp: '' });
   }
 
   function handleEvalSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!evalForm.evaluator.trim() || !evalForm.findings.trim()) return;
+    const evaluator = sanitizePlainText(evalForm.evaluator, 120);
+    const findings = sanitizePlainText(evalForm.findings, 600);
+    if (!evaluator || !findings) return;
     onAddEvaluation({
       year: Number(evalForm.year),
-      evaluator: evalForm.evaluator.trim(),
-      findings: evalForm.findings.trim(),
-      actionPlan: evalForm.actionPlan.trim(),
+      evaluator,
+      findings,
+      actionPlan: sanitizePlainText(evalForm.actionPlan, 400),
     });
     setEvalForm({ year: 2026, evaluator: '', findings: '', actionPlan: '' });
   }
