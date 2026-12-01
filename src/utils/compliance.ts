@@ -30,7 +30,7 @@ export function getDocStatus(expiresAt: string): DocStatusMeta {
     return {
       code: 'NO_EXPIRY',
       label: 'Sem validade',
-      textClass: 'text-slate-600',
+      textClass: 'text-slate-600 dark:text-slate-400',
       dotClass: 'bg-slate-400',
     };
   }
@@ -39,7 +39,7 @@ export function getDocStatus(expiresAt: string): DocStatusMeta {
     return {
       code: 'NO_EXPIRY',
       label: 'Sem validade',
-      textClass: 'text-slate-600',
+      textClass: 'text-slate-600 dark:text-slate-400',
       dotClass: 'bg-slate-400',
     };
   }
@@ -47,7 +47,7 @@ export function getDocStatus(expiresAt: string): DocStatusMeta {
     return {
       code: 'EXPIRED',
       label: `Vencido há ${Math.abs(d)}d`,
-      textClass: 'text-red-700',
+      textClass: 'text-red-700 dark:text-red-400',
       dotClass: 'bg-red-600',
     };
   }
@@ -55,14 +55,14 @@ export function getDocStatus(expiresAt: string): DocStatusMeta {
     return {
       code: 'EXPIRING_SOON',
       label: d === 0 ? 'Vence hoje' : `Vence em ${d}d`,
-      textClass: 'text-amber-700',
+      textClass: 'text-amber-700 dark:text-amber-400',
       dotClass: 'bg-amber-600',
     };
   }
   return {
     code: 'VALID',
     label: `Válido (${d}d)`,
-    textClass: 'text-emerald-700',
+    textClass: 'text-emerald-700 dark:text-emerald-400',
     dotClass: 'bg-emerald-600',
   };
 }
@@ -83,7 +83,7 @@ export function getMaintBadge(
       text: `Concluída em ${completedAt}`,
       overdue: false,
       urgent: false,
-      textClass: 'text-emerald-700',
+      textClass: 'text-emerald-700 dark:text-emerald-400',
     };
   }
   const d = daysUntil(nextDueDate);
@@ -92,7 +92,7 @@ export function getMaintBadge(
       text: 'Sem data',
       overdue: false,
       urgent: false,
-      textClass: 'text-slate-600',
+      textClass: 'text-slate-600 dark:text-slate-400',
     };
   }
   if (d < 0) {
@@ -100,7 +100,7 @@ export function getMaintBadge(
       text: `Atrasada (${Math.abs(d)}d)`,
       overdue: true,
       urgent: true,
-      textClass: 'text-red-700',
+      textClass: 'text-red-700 dark:text-red-400',
     };
   }
   if (d === 0) {
@@ -108,7 +108,7 @@ export function getMaintBadge(
       text: 'Vence hoje',
       overdue: false,
       urgent: true,
-      textClass: 'text-red-700',
+      textClass: 'text-red-700 dark:text-red-400',
     };
   }
   if (d <= 7) {
@@ -116,7 +116,7 @@ export function getMaintBadge(
       text: `Em ${d}d`,
       overdue: false,
       urgent: true,
-      textClass: 'text-amber-700',
+      textClass: 'text-amber-700 dark:text-amber-400',
     };
   }
   if (d <= 30) {
@@ -124,14 +124,14 @@ export function getMaintBadge(
       text: `Em ${d}d`,
       overdue: false,
       urgent: false,
-      textClass: 'text-amber-700',
+      textClass: 'text-amber-700 dark:text-amber-400',
     };
   }
   return {
     text: `Em ${d}d`,
     overdue: false,
     urgent: false,
-    textClass: 'text-emerald-700',
+    textClass: 'text-emerald-700 dark:text-emerald-400',
   };
 }
 
@@ -144,15 +144,15 @@ export interface RiskMeta {
 export function getRiskMeta(prob: number, imp: number): RiskMeta {
   const score = Number(prob) * Number(imp);
   if (score >= 16) {
-    return { score, level: 'Crítico', textClass: 'text-red-700' };
+    return { score, level: 'Crítico', textClass: 'text-red-700 dark:text-red-400' };
   }
   if (score >= 9) {
-    return { score, level: 'Alto', textClass: 'text-orange-700' };
+    return { score, level: 'Alto', textClass: 'text-orange-700 dark:text-orange-400' };
   }
   if (score >= 4) {
-    return { score, level: 'Médio', textClass: 'text-amber-700' };
+    return { score, level: 'Médio', textClass: 'text-amber-700 dark:text-amber-400' };
   }
-  return { score, level: 'Baixo', textClass: 'text-emerald-700' };
+  return { score, level: 'Baixo', textClass: 'text-emerald-700 dark:text-emerald-400' };
 }
 
 export const CHECKLIST_STATUS_LABELS: Record<ChecklistStatus, string> = {

@@ -41,17 +41,17 @@ export class ErrorBoundary extends Component<
   render(): ReactNode {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 p-6 text-slate-900">
-          <div className="max-w-md w-full rounded-xl border border-slate-200 bg-white p-6 space-y-4">
-            <h1 className="text-lg font-bold text-slate-900">
+        <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-6 text-slate-900 dark:text-slate-100">
+          <div className="max-w-md w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+            <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100">
               Não foi possível carregar a tela
             </h1>
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
               Ocorreu uma falha de leitura no navegador. Você pode restaurar os
               dados iniciais do sistema para continuar utilizando o painel.
             </p>
             {this.state.errorMessage && (
-              <p className="rounded-lg bg-slate-100 p-3 font-mono text-xs text-slate-700 break-words">
+              <p className="rounded-lg bg-slate-100 dark:bg-slate-800 p-3 font-mono text-xs text-slate-700 dark:text-slate-300 break-words">
                 {this.state.errorMessage}
               </p>
             )}

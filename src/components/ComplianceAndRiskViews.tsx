@@ -74,18 +74,18 @@ export function ChecklistView({
         subtitle={`Aderência atual: ${adherence}% (${compliantCount} de ${checklist.length} itens atendidos)`}
       />
 
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4 no-print">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4 no-print">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
             Checklist RDC nº 509/2021
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Acompanhamento de exigências regulatórias, boas práticas e vinculação de evidências.
           </p>
         </div>
         <div className="text-right">
-          <p className="text-xs text-slate-500">Aderência atual</p>
-          <p className="font-mono text-2xl font-semibold tabular-nums text-teal-700">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Aderência atual</p>
+          <p className="font-mono text-2xl font-semibold tabular-nums text-teal-700 dark:text-teal-300">
             {adherence}%
           </p>
         </div>
@@ -93,10 +93,10 @@ export function ChecklistView({
 
       <form
         onSubmit={handleAddNew}
-        className="rounded-xl border border-slate-200 bg-white p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 no-print"
+        className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 no-print"
       >
         <select
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-teal-700"
+          className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus-visible:outline-2 focus-visible:outline-teal-700"
           value={newItem.reg}
           onChange={(e) => setNewItem({ ...newItem, reg: e.target.value })}
         >
@@ -112,14 +112,14 @@ export function ChecklistView({
         </select>
 
         <input
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+          className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-teal-700"
           placeholder="Referência (ex.: Art. 8º)"
           value={newItem.ref}
           onChange={(e) => setNewItem({ ...newItem, ref: e.target.value })}
         />
 
         <input
-          className="lg:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+          className="lg:col-span-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-teal-700"
           placeholder="Novo requisito ou verificação *"
           value={newItem.title}
           onChange={(e) => setNewItem({ ...newItem, title: e.target.value })}
@@ -136,8 +136,8 @@ export function ChecklistView({
       </form>
 
       {checklist.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white px-6 py-10 text-center space-y-3">
-          <p className="text-sm font-medium text-slate-700">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-10 text-center space-y-3">
+          <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
             Este estabelecimento ainda não possui itens no checklist.
           </p>
           <button
@@ -150,7 +150,7 @@ export function ChecklistView({
         </div>
       ) : (
         <>
-          <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200 print:hidden">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 divide-y divide-slate-200 dark:divide-slate-800 print:hidden">
             {checklist.map((item) => {
               const statusOptions: ChecklistStatus[] = [
                 'COMPLIANT',
@@ -161,14 +161,14 @@ export function ChecklistView({
 
               return (
                 <div key={item.id} className="p-5 space-y-3.5">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                     <span
                       className={`font-semibold ${
                         item.reg.includes('Exigência')
-                          ? 'text-red-700'
+                          ? 'text-red-700 dark:text-red-400'
                           : item.reg.includes('Boa prática')
-                            ? 'text-amber-700'
-                            : 'text-sky-700'
+                            ? 'text-amber-700 dark:text-amber-400'
+                            : 'text-sky-700 dark:text-sky-400'
                       }`}
                     >
                       {item.reg}
@@ -177,7 +177,7 @@ export function ChecklistView({
                     <span>{item.ref}</span>
                   </div>
 
-                  <p className="text-sm font-semibold text-slate-900">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {item.title}
                   </p>
 
@@ -192,7 +192,7 @@ export function ChecklistView({
                           className={`rounded-lg px-3 py-1.5 text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
                             active
                               ? 'border-teal-700 bg-teal-700 text-white'
-                              : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                              : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700'
                           }`}
                         >
                           {CHECKLIST_STATUS_LABELS[code]}
@@ -201,13 +201,13 @@ export function ChecklistView({
                     })}
                   </div>
 
-                  <div className="pt-3 border-t border-slate-100 space-y-2">
+                  <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
                     {item.evidences.length > 0 && (
                       <ul className="space-y-1">
                         {item.evidences.map((ev, idx) => (
                           <li
                             key={`${item.id}-ev-${idx}`}
-                            className="flex items-center gap-2 text-xs text-slate-700"
+                            className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300"
                           >
                             <Paperclip
                               className="h-3.5 w-3.5 text-slate-400 shrink-0"
@@ -221,7 +221,7 @@ export function ChecklistView({
 
                     <div className="flex flex-wrap gap-2">
                       <input
-                        className="flex-1 min-w-[220px] rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+                        className="flex-1 min-w-[220px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-teal-700"
                         placeholder="Adicionar referência de evidência (POP, certificado, ata)..."
                         value={evText[item.id] || ''}
                         onChange={(e) =>
@@ -248,7 +248,7 @@ export function ChecklistView({
                           onAddEvidence(item.id, val);
                           setEvText((prev) => ({ ...prev, [item.id]: '' }));
                         }}
-                        className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800 whitespace-nowrap"
+                        className="rounded-lg bg-slate-900 dark:bg-slate-700 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800 dark:hover:bg-slate-600 whitespace-nowrap"
                       >
                         Anexar evidência
                       </button>
@@ -365,29 +365,29 @@ export function TrainingsView({
         subtitle="Histórico de capacitações, instrutores e presença de colaboradores"
       />
 
-      <div className="border-b border-slate-200 pb-4 no-print">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+      <div className="border-b border-slate-200 dark:border-slate-800 pb-4 no-print">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
           Treinamentos e Capacitação
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Registro de treinamentos operacionais, instrutores e lista de presença da equipe.
         </p>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-xl border border-slate-200 bg-white p-5 space-y-3 no-print"
+        className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3 no-print"
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <input
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-teal-700"
             placeholder="Treinamento *"
             value={tForm.title}
             onChange={(e) => setTForm({ ...tForm, title: e.target.value })}
             required
           />
           <input
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-teal-700"
             placeholder="Tema *"
             value={tForm.topic}
             onChange={(e) => setTForm({ ...tForm, topic: e.target.value })}
@@ -395,20 +395,20 @@ export function TrainingsView({
           />
           <input
             type="date"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-teal-700"
+            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-mono text-sm text-slate-900 dark:text-slate-100 focus-visible:outline-2 focus-visible:outline-teal-700"
             value={tForm.date}
             onChange={(e) => setTForm({ ...tForm, date: e.target.value })}
             required
           />
           <input
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-teal-700"
             placeholder="Instrutor *"
             value={tForm.instructor}
             onChange={(e) => setTForm({ ...tForm, instructor: e.target.value })}
             required
           />
           <input
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-teal-700"
             placeholder="Colaborador"
             value={tForm.participant}
             onChange={(e) =>
@@ -424,34 +424,34 @@ export function TrainingsView({
           </button>
         </div>
 
-        <label className="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+        <label className="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
           <input
             type="checkbox"
             checked={tForm.attended}
             onChange={(e) => setTForm({ ...tForm, attended: e.target.checked })}
-            className="rounded border-slate-300 text-teal-700 focus:ring-teal-700"
+            className="rounded border-slate-300 dark:border-slate-700 text-teal-700 focus:ring-teal-700"
           />
           <span>Participação concluída (presente)</span>
         </label>
       </form>
 
       {trainings.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-500">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
           Nenhum treinamento registrado para este estabelecimento.
         </div>
       ) : (
         <>
-          <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200 print:hidden">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 divide-y divide-slate-200 dark:divide-slate-800 print:hidden">
             {trainings.map((tr) => (
               <div
                 key={tr.id}
                 className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"
               >
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     {tr.title} — {tr.topic}
                   </p>
-                  <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                  <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                     <span>
                       Data:{' '}
                       <span className="font-mono tabular-nums">{tr.date}</span>
@@ -468,8 +468,8 @@ export function TrainingsView({
                   onClick={() => onToggleAttendance(tr.id)}
                   className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                     tr.attended
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                      : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                      ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950'
+                      : 'border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950'
                   }`}
                 >
                   {tr.attended ? 'Presente' : 'Pendente'}
@@ -589,52 +589,52 @@ export function RisksView({
         subtitle="Matriz Probabilidade × Impacto e registro interno de ocorrências"
       />
 
-      <div className="border-b border-slate-200 pb-4 no-print">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+      <div className="border-b border-slate-200 dark:border-slate-800 pb-4 no-print">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
           Gestão de Riscos e Ocorrências
         </h1>
-        <p className="mt-1 text-xs leading-relaxed text-slate-500">
+        <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
           {DISCLAIMERS.noGov}
         </p>
       </div>
 
       {/* Risk Matrix Section */}
       <section className="space-y-4">
-        <h2 className="text-base font-semibold text-slate-900">
+        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 print:text-slate-900">
           Matriz de Riscos (Probabilidade × Impacto)
         </h2>
 
         <form
           onSubmit={handleRiskSubmit}
-          className="rounded-xl border border-slate-200 bg-white p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6 no-print"
+          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6 no-print"
         >
           <input
-            className="lg:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+            className="lg:col-span-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-teal-700"
             placeholder="Título do risco identificado *"
             value={rForm.title}
             onChange={(e) => setRForm({ ...rForm, title: e.target.value })}
             required
           />
-          <label className="flex items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-600">
+          <label className="flex items-center justify-between gap-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-600 dark:text-slate-300">
             <span>Prob. (1–5)</span>
             <input
               type="number"
               min={1}
               max={5}
-              className="w-14 text-right font-mono text-sm font-semibold text-slate-900 focus:outline-none"
+              className="w-14 bg-transparent text-right font-mono text-sm font-semibold text-slate-900 dark:text-slate-100 focus:outline-none"
               value={rForm.prob}
               onChange={(e) =>
                 setRForm({ ...rForm, prob: Number(e.target.value) })
               }
             />
           </label>
-          <label className="flex items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-600">
+          <label className="flex items-center justify-between gap-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-600 dark:text-slate-300">
             <span>Imp. (1–5)</span>
             <input
               type="number"
               min={1}
               max={5}
-              className="w-14 text-right font-mono text-sm font-semibold text-slate-900 focus:outline-none"
+              className="w-14 bg-transparent text-right font-mono text-sm font-semibold text-slate-900 dark:text-slate-100 focus:outline-none"
               value={rForm.imp}
               onChange={(e) =>
                 setRForm({ ...rForm, imp: Number(e.target.value) })
@@ -642,7 +642,7 @@ export function RisksView({
             />
           </label>
           <input
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-teal-700"
             placeholder="Ação preventiva"
             value={rForm.action}
             onChange={(e) => setRForm({ ...rForm, action: e.target.value })}
@@ -657,11 +657,11 @@ export function RisksView({
         </form>
 
         {risks.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white px-6 py-8 text-center text-sm text-slate-500">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
             Nenhum risco cadastrado para este estabelecimento.
           </div>
         ) : (
-          <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 print:bg-white print:border-slate-300 divide-y divide-slate-200 dark:divide-slate-800 print:divide-slate-200">
             {risks.map((r) => {
               const meta = getRiskMeta(r.prob, r.imp);
               return (
@@ -670,10 +670,10 @@ export function RisksView({
                   className="flex flex-wrap items-center justify-between gap-4 px-5 py-4"
                 >
                   <div>
-                    <p className="text-sm font-semibold text-slate-900">
+                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 print:text-slate-900">
                       {r.title}
                     </p>
-                    <p className="mt-0.5 text-xs text-slate-500">
+                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 print:text-slate-600">
                       <span className="font-mono tabular-nums">
                         P{r.prob} × I{r.imp} = {meta.score}
                       </span>
@@ -695,16 +695,16 @@ export function RisksView({
 
       {/* Occurrences Section */}
       <section className="space-y-4">
-        <h2 className="text-base font-semibold text-slate-900">
+        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 print:text-slate-900">
           Registro Interno de Ocorrências
         </h2>
 
         <form
           onSubmit={handleOccurrenceSubmit}
-          className="rounded-xl border border-slate-200 bg-white p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 no-print"
+          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 no-print"
         >
           <select
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-teal-700"
+            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus-visible:outline-2 focus-visible:outline-teal-700"
             value={oForm.category}
             onChange={(e) =>
               setOForm({
@@ -718,21 +718,21 @@ export function RisksView({
             <option value="Evento adverso">Evento adverso</option>
           </select>
           <input
-            className="lg:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+            className="lg:col-span-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-teal-700"
             placeholder="Descrição da ocorrência *"
             value={oForm.desc}
             onChange={(e) => setOForm({ ...oForm, desc: e.target.value })}
             required
           />
           <input
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-teal-700"
             placeholder="Ação imediata"
             value={oForm.action}
             onChange={(e) => setOForm({ ...oForm, action: e.target.value })}
           />
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-slate-800 whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 dark:bg-slate-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-slate-800 dark:hover:bg-slate-600 whitespace-nowrap"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Registrar</span>
@@ -740,15 +740,15 @@ export function RisksView({
         </form>
 
         {occurrences.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white px-6 py-8 text-center text-sm text-slate-500">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
             Nenhuma ocorrência registrada para este estabelecimento.
           </div>
         ) : (
-          <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 print:bg-white print:border-slate-300 divide-y divide-slate-200 dark:divide-slate-800 print:divide-slate-200">
             {occurrences.map((o) => (
               <div key={o.id} className="px-5 py-4 space-y-1">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                  <span className="font-semibold text-slate-800">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                  <span className="font-semibold text-slate-800 dark:text-slate-200 print:text-slate-900">
                     {o.category}
                   </span>
                   {o.createdAt ? (
@@ -760,9 +760,9 @@ export function RisksView({
                     </>
                   ) : null}
                 </div>
-                <p className="text-sm text-slate-900">{o.desc}</p>
+                <p className="text-sm text-slate-900 dark:text-slate-100 print:text-slate-900">{o.desc}</p>
                 {o.action ? (
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 print:text-slate-700">
                     Ação imediata: {o.action}
                   </p>
                 ) : null}

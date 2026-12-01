@@ -120,15 +120,15 @@ export function InspectionView({
         subtitle={`Aderência Checklist: ${adherence}% · ${equipment.length} equipamento(s) · ${maintenances.length} manutenção(ões) · ${documents.length} documento(s)`}
       />
 
-      <div className="rounded-xl border border-slate-200 bg-white p-6 flex flex-wrap items-center justify-between gap-4 no-print">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-wrap items-center justify-between gap-4 no-print">
         <div>
-          <p className="text-xs font-medium text-teal-700">
+          <p className="text-xs font-medium text-teal-700 dark:text-teal-400">
             {COMPANY_NAME}
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
             Modo Fiscalização — {activeClient.tradeName}
           </h1>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
             <span>{activeClient.legalName}</span>
             <span aria-hidden="true">·</span>
             <span className="font-mono tabular-nums">{activeClient.cnpj}</span>
@@ -138,21 +138,21 @@ export function InspectionView({
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3 no-print">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3 no-print">
         <label
           htmlFor="global-inspection-search"
-          className="block text-sm font-semibold text-slate-900"
+          className="block text-sm font-semibold text-slate-900 dark:text-slate-100"
         >
           Busca Global no Dossiê
         </label>
         <div className="relative">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500"
             aria-hidden="true"
           />
           <input
             id="global-inspection-search"
-            className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 py-2.5 pl-9 pr-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-400"
             placeholder='Ex.: "autoclave", "documentos vencidos", "manutenções atrasadas"'
             value={searchQ}
             onChange={(e) => setSearchQ(e.target.value)}
@@ -161,24 +161,24 @@ export function InspectionView({
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <section className="rounded-xl border border-slate-200 bg-white">
-          <div className="border-b border-slate-200 px-5 py-3.5">
-            <h2 className="text-sm font-semibold text-slate-900">
+        <section className="rounded-xl border border-slate-200 dark:border-slate-800 print:border-slate-300 bg-white dark:bg-slate-900 print:bg-white">
+          <div className="border-b border-slate-200 dark:border-slate-800 print:border-slate-300 px-5 py-3.5">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 print:text-slate-900">
               Equipamentos Rastreados ({filteredEq.length})
             </h2>
           </div>
           {filteredEq.length === 0 ? (
-            <p className="px-5 py-6 text-xs text-slate-500">
+            <p className="px-5 py-6 text-xs text-slate-500 dark:text-slate-400 print:text-slate-600">
               Nenhum equipamento corresponde ao filtro.
             </p>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800 print:divide-slate-200">
               {filteredEq.map((e) => (
                 <div key={e.id} className="px-5 py-3.5 text-xs space-y-0.5">
-                  <p className="font-semibold text-sm text-slate-900">
+                  <p className="font-semibold text-sm text-slate-900 dark:text-slate-100 print:text-slate-900">
                     {e.name}
                   </p>
-                  <p className="text-slate-600">
+                  <p className="text-slate-600 dark:text-slate-300 print:text-slate-700">
                     {e.category} · {e.location} · Status: {e.status}
                     {e.anvisa ? ` · Reg. ANVISA ${e.anvisa}` : ''}
                   </p>
@@ -188,18 +188,18 @@ export function InspectionView({
           )}
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white">
-          <div className="border-b border-slate-200 px-5 py-3.5">
-            <h2 className="text-sm font-semibold text-slate-900">
+        <section className="rounded-xl border border-slate-200 dark:border-slate-800 print:border-slate-300 bg-white dark:bg-slate-900 print:bg-white">
+          <div className="border-b border-slate-200 dark:border-slate-800 print:border-slate-300 px-5 py-3.5">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 print:text-slate-900">
               Documentos e Certificados GED ({filteredDocs.length})
             </h2>
           </div>
           {filteredDocs.length === 0 ? (
-            <p className="px-5 py-6 text-xs text-slate-500">
+            <p className="px-5 py-6 text-xs text-slate-500 dark:text-slate-400 print:text-slate-600">
               Nenhum documento corresponde ao filtro.
             </p>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800 print:divide-slate-200">
               {filteredDocs.map((d) => {
                 const st = getDocStatus(d.expiresAt);
                 return (
@@ -208,10 +208,10 @@ export function InspectionView({
                     className="flex items-center justify-between gap-3 px-5 py-3.5 text-xs"
                   >
                     <div className="min-w-0">
-                      <p className="truncate font-semibold text-sm text-slate-900">
+                      <p className="truncate font-semibold text-sm text-slate-900 dark:text-slate-100 print:text-slate-900">
                         {d.title}
                       </p>
-                      <p className="text-slate-500">
+                      <p className="text-slate-500 dark:text-slate-400 print:text-slate-600">
                         {d.category} · <span className="font-mono">{d.fileRef}</span>
                       </p>
                     </div>
@@ -225,18 +225,18 @@ export function InspectionView({
           )}
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white">
-          <div className="border-b border-slate-200 px-5 py-3.5">
-            <h2 className="text-sm font-semibold text-slate-900">
+        <section className="rounded-xl border border-slate-200 dark:border-slate-800 print:border-slate-300 bg-white dark:bg-slate-900 print:bg-white">
+          <div className="border-b border-slate-200 dark:border-slate-800 print:border-slate-300 px-5 py-3.5">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 print:text-slate-900">
               Manutenções e Calibrações ({filteredMaint.length})
             </h2>
           </div>
           {filteredMaint.length === 0 ? (
-            <p className="px-5 py-6 text-xs text-slate-500">
+            <p className="px-5 py-6 text-xs text-slate-500 dark:text-slate-400 print:text-slate-600">
               Nenhuma manutenção corresponde ao filtro.
             </p>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-slate-100 dark:divide-slate-800 print:divide-slate-200">
               {filteredMaint.map((m) => {
                 const b = getMaintBadge(m.nextDueDate, m.completedAt);
                 const eq = equipment.find((e) => e.id === m.equipmentId);
@@ -246,10 +246,10 @@ export function InspectionView({
                     className="flex items-center justify-between gap-3 px-5 py-3.5 text-xs"
                   >
                     <div>
-                      <p className="font-semibold text-sm text-slate-900">
+                      <p className="font-semibold text-sm text-slate-900 dark:text-slate-100 print:text-slate-900">
                         {m.title}
                       </p>
-                      <p className="text-slate-500">
+                      <p className="text-slate-500 dark:text-slate-400 print:text-slate-600">
                         {m.type}
                         {eq ? ` · ${eq.name}` : ''}
                         {' · '}Vencimento{' '}
@@ -266,34 +266,34 @@ export function InspectionView({
           )}
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white">
-          <div className="border-b border-slate-200 px-5 py-3.5">
-            <h2 className="text-sm font-semibold text-slate-900">
+        <section className="rounded-xl border border-slate-200 dark:border-slate-800 print:border-slate-300 bg-white dark:bg-slate-900 print:bg-white">
+          <div className="border-b border-slate-200 dark:border-slate-800 print:border-slate-300 px-5 py-3.5">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 print:text-slate-900">
               Resumo de Checklist, Riscos e Treinamentos
             </h2>
           </div>
-          <div className="divide-y divide-slate-100 text-xs">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800 print:divide-slate-200 text-xs">
             <div className="px-5 py-3.5 flex items-center justify-between">
-              <span className="text-slate-600">Itens do Checklist RDC 509/2021</span>
-              <span className="font-mono font-semibold tabular-nums text-slate-900">
+              <span className="text-slate-600 dark:text-slate-300 print:text-slate-700">Itens do Checklist RDC 509/2021</span>
+              <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100 print:text-slate-900">
                 {compliantCount}/{checklist.length} atendidos ({adherence}%)
               </span>
             </div>
             <div className="px-5 py-3.5 flex items-center justify-between">
-              <span className="text-slate-600">Treinamentos registrados</span>
-              <span className="font-mono font-semibold tabular-nums text-slate-900">
+              <span className="text-slate-600 dark:text-slate-300 print:text-slate-700">Treinamentos registrados</span>
+              <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100 print:text-slate-900">
                 {trainings.length}
               </span>
             </div>
             <div className="px-5 py-3.5 flex items-center justify-between">
-              <span className="text-slate-600">Riscos e ocorrências</span>
-              <span className="font-mono font-semibold tabular-nums text-slate-900">
+              <span className="text-slate-600 dark:text-slate-300 print:text-slate-700">Riscos e ocorrências</span>
+              <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100 print:text-slate-900">
                 {risks.length} riscos · {occurrences.length} ocorrências
               </span>
             </div>
             <div className="px-5 py-3.5 flex items-center justify-between">
-              <span className="text-slate-600">Avaliações anuais registradas</span>
-              <span className="font-mono font-semibold tabular-nums text-slate-900">
+              <span className="text-slate-600 dark:text-slate-300 print:text-slate-700">Avaliações anuais registradas</span>
+              <span className="font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100 print:text-slate-900">
                 {evaluations.length}
               </span>
             </div>
@@ -303,24 +303,24 @@ export function InspectionView({
 
       {/* Checklist Details */}
       {checklist.length > 0 && (
-        <section className="rounded-xl border border-slate-200 bg-white">
-          <div className="border-b border-slate-200 px-5 py-3.5">
-            <h2 className="text-sm font-semibold text-slate-900">
+        <section className="rounded-xl border border-slate-200 dark:border-slate-800 print:border-slate-300 bg-white dark:bg-slate-900 print:bg-white">
+          <div className="border-b border-slate-200 dark:border-slate-800 print:border-slate-300 px-5 py-3.5">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 print:text-slate-900">
               Evidências do Checklist de Conformidade
             </h2>
           </div>
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800 print:divide-slate-200">
             {checklist.map((item) => (
               <div key={item.id} className="px-5 py-3.5 text-xs space-y-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold text-sm text-slate-900">
+                  <span className="font-semibold text-sm text-slate-900 dark:text-slate-100 print:text-slate-900">
                     {item.title}
                   </span>
-                  <span className="font-semibold text-slate-700">
+                  <span className="font-semibold text-slate-700 dark:text-slate-300 print:text-slate-800">
                     {CHECKLIST_STATUS_LABELS[item.status]}
                   </span>
                 </div>
-                <p className="text-slate-500">
+                <p className="text-slate-500 dark:text-slate-400 print:text-slate-600">
                   {item.reg} · {item.ref}
                   {item.evidences.length > 0
                     ? ` · Evidências: ${item.evidences.join('; ')}`
@@ -336,20 +336,20 @@ export function InspectionView({
       {(risks.length > 0 || trainings.length > 0) && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {risks.length > 0 && (
-            <section className="rounded-xl border border-slate-200 bg-white">
-              <div className="border-b border-slate-200 px-5 py-3.5">
-                <h2 className="text-sm font-semibold text-slate-900">
+            <section className="rounded-xl border border-slate-200 dark:border-slate-800 print:border-slate-300 bg-white dark:bg-slate-900 print:bg-white">
+              <div className="border-b border-slate-200 dark:border-slate-800 print:border-slate-300 px-5 py-3.5">
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 print:text-slate-900">
                   Riscos Mapeados ({risks.length})
                 </h2>
               </div>
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800 print:divide-slate-200">
                 {risks.map((r) => {
                   const meta = getRiskMeta(r.prob, r.imp);
                   return (
                     <div key={r.id} className="px-5 py-3 text-xs flex justify-between gap-3">
                       <div>
-                        <p className="font-semibold text-slate-900">{r.title}</p>
-                        <p className="text-slate-500">Ação: {r.action || '—'}</p>
+                        <p className="font-semibold text-slate-900 dark:text-slate-100 print:text-slate-900">{r.title}</p>
+                        <p className="text-slate-500 dark:text-slate-400 print:text-slate-600">Ação: {r.action || '—'}</p>
                       </div>
                       <span className={`font-semibold whitespace-nowrap ${meta.textClass}`}>
                         {meta.level} (P{r.prob}×I{r.imp})
@@ -362,22 +362,22 @@ export function InspectionView({
           )}
 
           {trainings.length > 0 && (
-            <section className="rounded-xl border border-slate-200 bg-white">
-              <div className="border-b border-slate-200 px-5 py-3.5">
-                <h2 className="text-sm font-semibold text-slate-900">
+            <section className="rounded-xl border border-slate-200 dark:border-slate-800 print:border-slate-300 bg-white dark:bg-slate-900 print:bg-white">
+              <div className="border-b border-slate-200 dark:border-slate-800 print:border-slate-300 px-5 py-3.5">
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 print:text-slate-900">
                   Capacitações Registradas ({trainings.length})
                 </h2>
               </div>
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800 print:divide-slate-200">
                 {trainings.map((t) => (
                   <div key={t.id} className="px-5 py-3 text-xs flex justify-between gap-3">
                     <div>
-                      <p className="font-semibold text-slate-900">{t.title}</p>
-                      <p className="text-slate-500">
+                      <p className="font-semibold text-slate-900 dark:text-slate-100 print:text-slate-900">{t.title}</p>
+                      <p className="text-slate-500 dark:text-slate-400 print:text-slate-600">
                         {t.participant || '—'} · Instr.: {t.instructor} · {t.date}
                       </p>
                     </div>
-                    <span className="font-semibold text-slate-700 whitespace-nowrap">
+                    <span className="font-semibold text-slate-700 dark:text-slate-300 print:text-slate-800 whitespace-nowrap">
                       {t.attended ? 'Presente' : 'Pendente'}
                     </span>
                   </div>
@@ -388,7 +388,7 @@ export function InspectionView({
         </div>
       )}
 
-      <p className="text-xs text-slate-500 no-print">{DISCLAIMERS.resp}</p>
+      <p className="text-xs text-slate-500 dark:text-slate-400 no-print">{DISCLAIMERS.resp}</p>
       <PrintReportFooter />
     </div>
   );
@@ -558,11 +558,11 @@ export function AssistantView({
         activeClient={activeClient}
       />
 
-      <div className="border-b border-slate-200 pb-4 no-print">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+      <div className="border-b border-slate-200 dark:border-slate-800 pb-4 no-print">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
           Assistente de Gestão — {activeClient.tradeName}
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Consultas operacionais restritas exclusivamente aos registros deste estabelecimento.
         </p>
       </div>
@@ -574,7 +574,7 @@ export function AssistantView({
             type="button"
             disabled={isLoading}
             onClick={() => handleAsk(s)}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-teal-700 hover:text-teal-800 disabled:opacity-50"
+            className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors hover:border-teal-700 dark:hover:border-teal-400 hover:text-teal-800 dark:hover:text-teal-300 disabled:opacity-50"
           >
             {s}
           </button>
@@ -589,7 +589,7 @@ export function AssistantView({
         className="flex flex-wrap gap-2 no-print"
       >
         <input
-          className="flex-1 min-w-[240px] rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+          className="flex-1 min-w-[240px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-400"
           placeholder="Pergunte sobre manutenções, documentos, treinamentos, riscos ou checklist desta unidade..."
           maxLength={1000}
           value={aiQ}
@@ -608,27 +608,27 @@ export function AssistantView({
       {errorMsg && (
         <div
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800 no-print"
+          className="rounded-lg border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/50 px-4 py-3 text-xs font-medium text-red-800 dark:text-red-300 no-print"
         >
           {errorMsg}
         </div>
       )}
 
       {history.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-500">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 print:border-slate-300 bg-white dark:bg-slate-900 print:bg-white px-6 py-10 text-center text-sm text-slate-500 dark:text-slate-400 print:text-slate-600">
           Selecione uma pergunta rápida acima ou digite uma consulta sobre os dados cadastrados desta unidade.
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 print:border-slate-300 bg-white dark:bg-slate-900 print:bg-white divide-y divide-slate-200 dark:divide-slate-800 print:divide-slate-200">
           {history.map((h, i) => (
             <div key={`${activeClient.id}-ai-${i}`} className="p-5 space-y-2">
               <div className="flex items-center justify-between gap-2 text-xs">
-                <p className="font-semibold text-teal-800">{h.q}</p>
-                <span className="font-mono tabular-nums text-slate-400">
+                <p className="font-semibold text-teal-800 dark:text-teal-300 print:text-teal-800">{h.q}</p>
+                <span className="font-mono tabular-nums text-slate-400 dark:text-slate-500 print:text-slate-500">
                   {h.timestamp}
                 </span>
               </div>
-              <p className="whitespace-pre-line text-sm leading-relaxed text-slate-800">
+              <p className="whitespace-pre-line text-sm leading-relaxed text-slate-800 dark:text-slate-200 print:text-slate-800">
                 {h.answer}
               </p>
             </div>
@@ -706,39 +706,39 @@ export function GovernanceView({
         subtitle="Estrutura de responsabilidades técnicas e avaliações de efetividade"
       />
 
-      <div className="border-b border-slate-200 pb-4 no-print">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+      <div className="border-b border-slate-200 dark:border-slate-800 pb-4 no-print">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
           Governança — Organograma e Avaliação Anual
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Definição de responsabilidades técnicas e registro da avaliação anual de efetividade do plano.
         </p>
       </div>
 
       {/* Organogram */}
       <section className="space-y-4">
-        <h2 className="text-base font-semibold text-slate-900">
+        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 print:text-slate-900">
           Estrutura de Responsabilidades
         </h2>
         <form
           onSubmit={handleOrgSubmit}
-          className="rounded-xl border border-slate-200 bg-white p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 no-print"
+          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 no-print"
         >
           <input
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-400"
             placeholder="Cargo / Função *"
             value={orgForm.role}
             onChange={(e) => setOrgForm({ ...orgForm, role: e.target.value })}
             required
           />
           <input
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-400"
             placeholder="Setor"
             value={orgForm.sector}
             onChange={(e) => setOrgForm({ ...orgForm, sector: e.target.value })}
           />
           <input
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-400"
             placeholder="Atribuições principais"
             value={orgForm.resp}
             onChange={(e) => setOrgForm({ ...orgForm, resp: e.target.value })}
@@ -753,7 +753,7 @@ export function GovernanceView({
         </form>
 
         {orgNodes.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white px-6 py-8 text-center text-sm text-slate-500">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 print:border-slate-300 bg-white dark:bg-slate-900 print:bg-white px-6 py-8 text-center text-sm text-slate-500 dark:text-slate-400 print:text-slate-600">
             Nenhum cargo cadastrado no organograma deste estabelecimento.
           </div>
         ) : (
@@ -761,15 +761,15 @@ export function GovernanceView({
             {orgNodes.map((n, idx) => (
               <div
                 key={n.id}
-                className="rounded-xl border border-slate-200 bg-white p-5 space-y-1.5"
+                className="rounded-xl border border-slate-200 dark:border-slate-800 print:border-slate-300 bg-white dark:bg-slate-900 print:bg-white p-5 space-y-1.5"
               >
-                <p className="text-xs font-semibold text-teal-700">
+                <p className="text-xs font-semibold text-teal-700 dark:text-teal-400 print:text-teal-700">
                   Nível <span className="font-mono tabular-nums">{idx + 1}</span>
                   {n.sector ? ` · ${n.sector}` : ''}
                 </p>
-                <p className="text-sm font-semibold text-slate-900">{n.role}</p>
+                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 print:text-slate-900">{n.role}</p>
                 {n.resp ? (
-                  <p className="text-xs leading-relaxed text-slate-600">
+                  <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300 print:text-slate-700">
                     {n.resp}
                   </p>
                 ) : null}
@@ -781,17 +781,17 @@ export function GovernanceView({
 
       {/* Annual Evaluation */}
       <section className="space-y-4">
-        <h2 className="text-base font-semibold text-slate-900">
+        <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 print:text-slate-900">
           Avaliação Anual da Efetividade
         </h2>
         <form
           onSubmit={handleEvalSubmit}
-          className="rounded-xl border border-slate-200 bg-white p-5 space-y-3 no-print"
+          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3 no-print"
         >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <input
               type="number"
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-teal-700"
+              className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 font-mono text-sm text-slate-900 dark:text-slate-100 focus-visible:outline-2 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-400"
               value={evalForm.year}
               onChange={(e) =>
                 setEvalForm({ ...evalForm, year: Number(e.target.value) })
@@ -799,7 +799,7 @@ export function GovernanceView({
               aria-label="Ano de referência"
             />
             <input
-              className="sm:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+              className="sm:col-span-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-400"
               placeholder="Responsável técnico / avaliador *"
               value={evalForm.evaluator}
               onChange={(e) =>
@@ -810,7 +810,7 @@ export function GovernanceView({
           </div>
           <textarea
             rows={3}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-400"
             placeholder="Resultados observados, indicadores e análise crítica *"
             value={evalForm.findings}
             onChange={(e) =>
@@ -820,7 +820,7 @@ export function GovernanceView({
           />
           <div className="flex flex-wrap gap-3">
             <input
-              className="flex-1 min-w-[240px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-teal-700"
+              className="flex-1 min-w-[240px] rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-400"
               placeholder="Plano de ação para o próximo ciclo"
               value={evalForm.actionPlan}
               onChange={(e) =>
@@ -837,20 +837,20 @@ export function GovernanceView({
         </form>
 
         {evaluations.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white px-6 py-8 text-center text-sm text-slate-500">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 print:border-slate-300 bg-white dark:bg-slate-900 print:bg-white px-6 py-8 text-center text-sm text-slate-500 dark:text-slate-400 print:text-slate-600">
             Nenhuma avaliação anual registrada para este estabelecimento.
           </div>
         ) : (
-          <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 print:border-slate-300 bg-white dark:bg-slate-900 print:bg-white divide-y divide-slate-200 dark:divide-slate-800 print:divide-slate-200">
             {evaluations.map((ev) => (
               <div key={ev.id} className="p-5 space-y-1.5">
-                <p className="text-sm font-semibold text-slate-900">
+                <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 print:text-slate-900">
                   Ciclo <span className="font-mono tabular-nums">{ev.year}</span> —{' '}
                   {ev.evaluator}
                 </p>
-                <p className="text-sm text-slate-700">{ev.findings}</p>
+                <p className="text-sm text-slate-700 dark:text-slate-300 print:text-slate-800">{ev.findings}</p>
                 {ev.actionPlan ? (
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 print:text-slate-600">
                     Plano de ação: {ev.actionPlan}
                   </p>
                 ) : null}
@@ -951,35 +951,35 @@ export function TutorialView({
     <div className="space-y-6">
       <ScreenToolbar onBackToMenu={onBackToMenu} />
 
-      <div className="border-b border-slate-200 pb-4">
-        <p className="text-xs font-semibold text-teal-700">{COMPANY_NAME}</p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+      <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
+        <p className="text-xs font-semibold text-teal-700 dark:text-teal-400">{COMPANY_NAME}</p>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
           Tutorial de Uso do Aplicativo
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Guia prático para configurar estabelecimentos, vincular registros e imprimir relatórios em papel ou PDF.
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          Guia prático para configurar estabelecimentos, vincular registros, personalizar tema/cores e imprimir relatórios em papel ou PDF.
         </p>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-200">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 divide-y divide-slate-200 dark:divide-slate-800">
         {TUTORIAL_STEPS.map((item) => (
           <div
             key={item.step}
             className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
           >
             <div className="space-y-1 max-w-3xl">
-              <h2 className="text-sm font-semibold text-slate-900">
-                <span className="font-mono text-teal-700 mr-2">{item.step}.</span>
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <span className="font-mono text-teal-700 dark:text-teal-400 mr-2">{item.step}.</span>
                 {item.title}
               </h2>
-              <p className="text-sm leading-relaxed text-slate-600">
+              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 {item.description}
               </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate(item.tab)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 self-start sm:self-center"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 self-start sm:self-center"
             >
               <span>{item.actionLabel}</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -988,9 +988,9 @@ export function TutorialView({
         ))}
       </div>
 
-      <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 px-5 py-4 text-xs leading-relaxed text-amber-950 space-y-1.5">
+      <div className="rounded-xl border border-amber-200/80 dark:border-amber-900/70 bg-amber-50/70 dark:bg-amber-950/40 px-5 py-4 text-xs leading-relaxed text-amber-950 dark:text-amber-200 space-y-1.5">
         <p>{DISCLAIMERS.resp}</p>
-        <p className="text-amber-900/90">{DISCLAIMERS.noGov}</p>
+        <p className="text-amber-900/90 dark:text-amber-300/90">{DISCLAIMERS.noGov}</p>
       </div>
     </div>
   );

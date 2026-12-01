@@ -9,6 +9,7 @@ import {
   GraduationCap,
   LayoutDashboard,
   Network,
+  Palette,
   Printer,
   ShieldAlert,
   ShieldCheck,
@@ -33,6 +34,7 @@ interface MainMenuViewProps {
     evaluations: number;
   };
   onNavigate: (tab: TabKey) => void;
+  onOpenThemeCustomizer?: () => void;
 }
 
 interface ThemeSection {
@@ -52,6 +54,7 @@ export function MainMenuView({
   activeClient,
   counts,
   onNavigate,
+  onOpenThemeCustomizer,
 }: MainMenuViewProps) {
   const sections: ThemeSection[] = [
     {
@@ -192,45 +195,57 @@ export function MainMenuView({
 
   return (
     <div className="space-y-8">
-      <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5 max-w-3xl">
-            <p className="text-xs font-semibold tracking-wide text-teal-700">
+            <p className="text-xs font-semibold tracking-wide text-teal-700 dark:text-teal-300">
               Menu Principal · Sistema de Gestão Operacional e Documental
             </p>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
               {COMPANY_NAME}
             </h1>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-slate-600 dark:text-slate-400">
               Selecione um tema abaixo para acessar os cadastros, acompanhar dados vinculados e gerar relatórios impressos em papel ou PDF.
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('fiscalizacao')}
-            className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0"
-          >
-            <Printer className="h-4 w-4" aria-hidden="true" />
-            <span>Dossiê Geral para Impressão / PDF</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {onOpenThemeCustomizer && (
+              <button
+                type="button"
+                onClick={onOpenThemeCustomizer}
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors hover:bg-slate-50 dark:hover:bg-slate-700 whitespace-nowrap shrink-0"
+              >
+                <Palette className="h-4 w-4 text-teal-700 dark:text-teal-300" aria-hidden="true" />
+                <span>Tema e Cores</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onNavigate('fiscalizacao')}
+              className="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-teal-800 whitespace-nowrap shrink-0"
+            >
+              <Printer className="h-4 w-4" aria-hidden="true" />
+              <span>Dossiê Geral para Impressão / PDF</span>
+            </button>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-2 border-t border-slate-200 pt-4 text-xs text-slate-600 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-2 border-t border-slate-200 dark:border-slate-800 pt-4 text-xs text-slate-600 dark:text-slate-400 sm:grid-cols-2 lg:grid-cols-4">
           <p>
-            <span className="font-semibold text-slate-900">Unidade ativa:</span>{' '}
+            <span className="font-semibold text-slate-900 dark:text-slate-100">Unidade ativa:</span>{' '}
             {activeClient.tradeName}
           </p>
           <p>
-            <span className="font-semibold text-slate-900">CNPJ:</span>{' '}
+            <span className="font-semibold text-slate-900 dark:text-slate-100">CNPJ:</span>{' '}
             <span className="font-mono tabular-nums">{activeClient.cnpj}</span>
           </p>
           <p>
-            <span className="font-semibold text-slate-900">Resp. Técnico:</span>{' '}
+            <span className="font-semibold text-slate-900 dark:text-slate-100">Resp. Técnico:</span>{' '}
             {activeClient.technicalResponsible || 'Não informado'}
           </p>
           <p>
-            <span className="font-semibold text-slate-900">Registro / Alvará:</span>{' '}
+            <span className="font-semibold text-slate-900 dark:text-slate-100">Registro / Alvará:</span>{' '}
             {activeClient.stateRegistration || 'Não informado'}
           </p>
         </div>
@@ -239,10 +254,10 @@ export function MainMenuView({
       {sections.map((section) => (
         <section key={section.themeTitle} className="space-y-3">
           <div>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
               {section.themeTitle}
             </h2>
-            <p className="text-xs text-slate-500">{section.themeSubtitle}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{section.themeSubtitle}</p>
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -253,28 +268,28 @@ export function MainMenuView({
                   key={item.key}
                   type="button"
                   onClick={() => onNavigate(item.key)}
-                  className="group rounded-xl border border-slate-200 bg-white p-5 text-left transition-colors hover:border-teal-700 flex flex-col justify-between gap-4"
+                  className="group rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 text-left transition-colors hover:border-teal-700 dark:hover:border-teal-400 flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-3">
-                      <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-teal-700 transition-colors group-hover:bg-teal-700 group-hover:text-white">
+                      <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 text-teal-700 dark:text-teal-300 transition-colors group-hover:bg-teal-700 group-hover:text-white">
                         <Icon className="h-4 w-4" aria-hidden="true" />
                       </span>
-                      <span className="font-mono text-xs tabular-nums text-slate-500">
+                      <span className="font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
                         {item.metric}
                       </span>
                     </div>
                     <div>
-                      <h3 className="text-sm font-semibold text-slate-900 group-hover:text-teal-800">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-teal-800 dark:group-hover:text-teal-300">
                         {item.title}
                       </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                      <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                         {item.description}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-semibold text-teal-700">
+                  <div className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-3 text-xs font-semibold text-teal-700 dark:text-teal-300">
                     <span>
                       {item.printable
                         ? 'Abrir tela e relatório PDF'
@@ -292,9 +307,9 @@ export function MainMenuView({
         </section>
       ))}
 
-      <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 px-5 py-4 text-xs leading-relaxed text-amber-950 space-y-1.5">
+      <div className="rounded-xl border border-amber-200/80 dark:border-amber-900/70 bg-amber-50/70 dark:bg-amber-950/40 px-5 py-4 text-xs leading-relaxed text-amber-950 dark:text-amber-200 space-y-1.5">
         <p>{DISCLAIMERS.resp}</p>
-        <p className="text-amber-900/90">{DISCLAIMERS.noGov}</p>
+        <p className="text-amber-900/90 dark:text-amber-300/90">{DISCLAIMERS.noGov}</p>
       </div>
     </div>
   );

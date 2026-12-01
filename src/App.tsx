@@ -9,9 +9,12 @@ import {
   GraduationCap,
   Home,
   LayoutDashboard,
+  Moon,
   Network,
+  Palette,
   ShieldAlert,
   ShieldCheck,
+  Sun,
   Wifi,
   WifiOff,
   Wrench,
@@ -34,6 +37,7 @@ import {
   EquipmentView,
   MaintenancesView,
 } from './components/TechInventoryViews';
+import { ThemeCustomizerModal } from './components/ThemeCustomizerModal';
 import { COMPANY_NAME, INITIAL_DATASET } from './data/seed';
 import type {
   AppDataset,
@@ -44,6 +48,12 @@ import type {
   TabKey,
 } from './types/domain';
 import { getMaintBadge } from './utils/compliance';
+import {
+  applyThemePreferences,
+  loadThemePreferences,
+  saveThemePreferences,
+  type ThemePreferences,
+} from './utils/theme';
 
 const STORAGE_KEY = 'vbr_gestao_dataset_v2';
 
@@ -171,6 +181,31 @@ export default function App() {
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
   const [offlineQueue, setOfflineQueue] = useState<OfflineQueueItem[]>([]);
+  const [themePrefs, setThemePrefs] = useState<ThemePreferences>(() =>
+    loadThemePreferences()
+  );
+  const [resolvedDark, setResolvedDark] = useState<boolean>(() =>
+    applyThemePreferences(loadThemePreferences())
+  );
+  const [themeModalOpen, setThemeModalOpen] = useState(false);
+
+  useEffect(() => {
+    saveThemePreferences(themePrefs);
+    setResolvedDark(applyThemePreferences(themePrefs));
+  }, [themePrefs]);
+
+  useEffect(() => {
+    if (
+      themePrefs.mode !== 'system' ||
+      typeof window.matchMedia !== 'function'
+    ) {
+      return;
+    }
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => setResolvedDark(applyThemePreferences(themePrefs));
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [themePrefs]);
 
   useEffect(() => {
     try {
@@ -297,36 +332,43 @@ export default function App() {
     }
   }
 
+  function toggleLightDark() {
+    setThemePrefs((prev) => ({
+      ...prev,
+      mode: resolvedDark ? 'light' : 'dark',
+    }));
+  }
+
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
       {/* Top Bar */}
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white px-4 sm:px-6 h-14 flex items-center justify-between gap-4 no-print">
+      <header className="sticky top-0 z-20 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 sm:px-6 h-14 flex items-center justify-between gap-3 no-print">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={() => setTab('menu')}
             title={COMPANY_NAME}
-            className="font-display text-sm sm:text-base font-bold tracking-tight text-slate-900 hover:text-teal-700 truncate max-w-[200px] sm:max-w-[360px] lg:max-w-[480px] text-left transition-colors"
+            className="font-display text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 hover:text-teal-700 dark:hover:text-teal-300 truncate max-w-[160px] sm:max-w-[300px] lg:max-w-[420px] text-left transition-colors"
           >
             {COMPANY_NAME}
           </button>
           <span
             aria-hidden="true"
-            className="hidden md:inline text-slate-300 select-none"
+            className="hidden md:inline text-slate-300 dark:text-slate-700 select-none"
           >
             /
           </span>
-          <span className="hidden md:inline truncate text-xs font-medium text-slate-500">
+          <span className="hidden md:inline truncate text-xs font-medium text-slate-500 dark:text-slate-400">
             {TAB_LABELS[tab]}
           </span>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <select
             aria-label="Selecionar estabelecimento ativo"
             value={activeClient.id}
             onChange={(e) => setActiveClientId(e.target.value)}
-            className="max-w-[180px] sm:max-w-[230px] truncate rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 focus-visible:outline-2 focus-visible:outline-teal-700"
+            className="max-w-[130px] sm:max-w-[200px] truncate rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100 focus-visible:outline-2 focus-visible:outline-teal-700"
           >
             {dataset.clients.map((c) => (
               <option key={c.id} value={c.id}>
@@ -337,11 +379,39 @@ export default function App() {
 
           <button
             type="button"
+            onClick={toggleLightDark}
+            aria-label={resolvedDark ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
+            title={resolvedDark ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors whitespace-nowrap shrink-0"
+          >
+            {resolvedDark ? (
+              <Sun className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+            ) : (
+              <Moon className="h-3.5 w-3.5 text-slate-600" aria-hidden="true" />
+            )}
+            <span className="hidden sm:inline">
+              {resolvedDark ? 'Claro' : 'Escuro'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setThemeModalOpen(true)}
+            aria-label="Personalizar tema e cores do aplicativo"
+            title="Personalizar tema e cores"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-teal-700 dark:text-teal-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors whitespace-nowrap shrink-0"
+          >
+            <Palette className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden md:inline">Cores</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setIsOnline((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               isOnline
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-                : 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
+                ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950'
+                : 'border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950'
             }`}
           >
             {isOnline ? (
@@ -349,7 +419,7 @@ export default function App() {
             ) : (
               <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
             )}
-            <span className="hidden sm:inline">
+            <span className="hidden lg:inline">
               {isOnline ? 'Online' : 'Offline (Simular)'}
             </span>
           </button>
@@ -358,7 +428,7 @@ export default function App() {
 
       {/* Offline Queue Banner */}
       {(!isOnline || offlineQueue.length > 0) && (
-        <div className="border-b border-amber-200 bg-amber-50 px-4 sm:px-6 py-2.5 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div className="border-b border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/50 px-4 sm:px-6 py-2.5 text-xs text-amber-950 dark:text-amber-200 flex flex-wrap items-center justify-between gap-3 no-print">
           <span>
             {!isOnline
               ? 'Modo offline ativo: alterações permanecem na fila local.'
@@ -382,7 +452,7 @@ export default function App() {
       {/* Workspace Body */}
       <div className="flex-1 flex flex-col lg:flex-row w-full max-w-[1440px] mx-auto">
         {/* Sidebar Navigation */}
-        <aside className="lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-slate-200 bg-white no-print">
+        <aside className="lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 no-print flex flex-col justify-between">
           {/* Mobile horizontal nav */}
           <nav
             aria-label="Navegação principal"
@@ -398,7 +468,7 @@ export default function App() {
                   className={`rounded-lg px-3 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                     active
                       ? 'bg-teal-700 text-white'
-                      : 'text-slate-700 hover:bg-slate-100'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   {label}
@@ -414,7 +484,7 @@ export default function App() {
           >
             {NAV_GROUPS.map((group) => (
               <div key={group.label} className="space-y-1">
-                <p className="px-3 pb-1 text-xs font-medium text-slate-400">
+                <p className="px-3 pb-1 text-xs font-medium text-slate-400 dark:text-slate-500">
                   {group.label}
                 </p>
                 {group.items.map(({ key, label, icon: Icon }) => {
@@ -427,7 +497,7 @@ export default function App() {
                       className={`w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-left transition-colors whitespace-nowrap ${
                         active
                           ? 'bg-teal-700 text-white'
-                          : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
                       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -438,6 +508,23 @@ export default function App() {
               </div>
             ))}
           </nav>
+
+          <div className="hidden lg:block border-t border-slate-200 dark:border-slate-800 p-4">
+            <button
+              type="button"
+              onClick={() => setThemeModalOpen(true)}
+              className="w-full flex items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-3 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-teal-700 dark:hover:border-teal-400 transition-colors"
+            >
+              <span className="flex items-center gap-2 truncate">
+                <Palette className="h-4 w-4 text-teal-700 dark:text-teal-300 shrink-0" aria-hidden="true" />
+                <span className="truncate">Tema e Cores</span>
+              </span>
+              <span
+                className="h-3.5 w-3.5 rounded-full border border-white/60 shrink-0 bg-teal-700"
+                aria-hidden="true"
+              />
+            </button>
+          </div>
         </aside>
 
         {/* Main Viewport */}
@@ -459,6 +546,7 @@ export default function App() {
                 evaluations: clientEval.length,
               }}
               onNavigate={setTab}
+              onOpenThemeCustomizer={() => setThemeModalOpen(true)}
             />
           )}
 
@@ -821,6 +909,14 @@ export default function App() {
           )}
         </main>
       </div>
+
+      <ThemeCustomizerModal
+        isOpen={themeModalOpen}
+        prefs={themePrefs}
+        resolvedDark={resolvedDark}
+        onChange={setThemePrefs}
+        onClose={() => setThemeModalOpen(false)}
+      />
     </div>
   );
 }
