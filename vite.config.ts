@@ -15,6 +15,16 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'strip-gh-pages-redirect',
+        apply: 'build',
+        transformIndexHtml(html: string): string {
+          return html.replace(
+            /\s*<script data-gh-pages-redirect>[\s\S]*?<\/script>/,
+            ''
+          );
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

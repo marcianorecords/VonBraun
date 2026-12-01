@@ -18,6 +18,30 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script data-gh-pages-redirect>
+      (function () {
+        var isLocalDev =
+          (location.hostname === 'localhost' || location.hostname === '127.0.0.1') &&
+          location.port !== '';
+        var isAiStudio = location.hostname.indexOf('run.app') !== -1;
+        if (isLocalDev || isAiStudio) return;
+        if (location.protocol === 'file:') {
+          var href = location.href;
+          var idx = href.lastIndexOf('/');
+          var dir = idx !== -1 ? href.slice(0, idx + 1) : '';
+          if (href.indexOf('/docs/') === -1) {
+            location.replace(dir + 'docs/index.html');
+          }
+          return;
+        }
+        if (location.pathname.indexOf('/docs') === -1) {
+          var base = location.pathname.endsWith('/')
+            ? location.pathname
+            : location.pathname + '/';
+          location.replace(base + 'docs/');
+        }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -27,6 +51,7 @@
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased selection:bg-teal-100 selection:text-teal-950">
     <div id="root"></div>
+    <noscript>Ative o JavaScript no navegador para abrir o sistema.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
