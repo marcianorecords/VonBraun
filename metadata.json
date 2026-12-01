@@ -1,0 +1,8 @@
+{
+  "name": "HealthTech Gestão — RDC nº 509/2021",
+  "description": "Sistema de apoio à gestão de tecnologias em saúde, rastreabilidade de equipamentos, manutenções, documentos (GED), riscos e conformidade baseada na RDC nº 509/2021.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
